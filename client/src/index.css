@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: all;
+};
+
+@theme {
+  --font-titan: "Titan One";
+  --font-bubbles: "Rubik Bubbles";
+  --font-chewy: "Chewy";
+  --font-wendy: "Wendy One";
+  --font-sue-ellen: "Sue Ellen Francisco";
+  --font-pen-script: "Nanum Pen Script";
+  --font-delicious-handrawn: "Delicious Handrawn";
+  --font-rubik: "Rubik";
+}
+
