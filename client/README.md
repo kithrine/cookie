@@ -1,16 +1,18 @@
-# React + Vite
+# Todo React localStorage
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## To Do
+- Make theme controller dropdown using DaisyUI themes (grab code from Mr.Dean's Student Portal)
+- Pinned notes/tasks??
+- Modals (Archive vs Permanently delete)
+- Undo action for complete, archive that puts it back on the to do list/notes list
+- Alert on the pages when there are no Completed, Notes, Urgent Tasks, etc. saying that "You currently have no _____, Please add a task/note blah blah blah"
+- Disable submit buttons if not valid to submit yet
+- Cancel button functionality
+- Add title to task schema
+- Undo a "Completed" of a task to make it go back to the task list
+- Recovery of all deleted tasks
+- Tooltips for all the icons/buttons that edit/delete/complete/undo
+- Really need a Timestamp/date key added to the schema for everything that updates when the user edits something and makes it go to the top (FML)
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## NOTE TO SELF
+- Eventually delete TaskList component when know for sure it's safe
