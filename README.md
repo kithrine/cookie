@@ -11,3 +11,22 @@
 - Add title to task schema
 - Undo a "Completed" of a task to make it go back to the task list
 - Recovery of all deleted tasks
+- Tooltips for all the icons/buttons that edit/delete/complete/undo
+- Really need a Timestamp/date key added to the schema for everything that updates when the user edits something and makes it go to the top (FML)
+
+## Schema notes
+Task: {
+  title
+  text
+  priority
+  status
+  date
+  pinned
+}
+## Future Considerations
+- Modal for confirmation of deletion of a task/note
+- Adding dates/timestamps
+- Note categories
+- User input for creating their own note categories
+- Delete for completed tasks
+- Definitely some more animations/motion
