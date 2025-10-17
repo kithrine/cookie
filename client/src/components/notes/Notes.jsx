@@ -1,6 +1,8 @@
 import { useState } from "react"
+import EditIcon from "../icons/EditIcon"
+import DeleteIcon from "../icons/DeleteIcon"
 
-const Notes = ({ notes, setNotes, editIcon, deleteIcon }) => {
+const Notes = ({ notes, setNotes }) => {
   const [ showTheWordSave, setShowTheWordSave ] = useState(false)
   const [ updateNote, setUpdateNote ] = useState({ 
     showUpdate: false, 
@@ -64,10 +66,10 @@ const Notes = ({ notes, setNotes, editIcon, deleteIcon }) => {
               </>
             )}
             <button onClick={() => handleNoteUpdate(note.id)} class="btn btn-square btn-ghost">
-            {!showTheWordSave && updateNote.updateId === note.id ? (<span>Save</span>) : (<span>{editIcon}</span>)}
+            {!showTheWordSave && updateNote.updateId === note.id ? (<span>Save</span>) : (<span><EditIcon /></span>)}
             </button>
             <button onClick={() => handleNoteDelete(note.id)} class="btn btn-square btn-ghost">
-              {deleteIcon}
+              <DeleteIcon />
             </button>
           </li>
 

@@ -1,6 +1,10 @@
 import { ImUndo2 } from "react-icons/im";
+import EditIcon from "../icons/EditIcon";
+import CheckmarkIcon from "../icons/CheckmarkIcon";
+import DeleteIcon from "../icons/DeleteIcon";
+// Prob eventually delete this, since I ended up transferring all the logic from this component into the "Tasks" component
 
-const TaskList = ({ tasks, setTasks, updatedTask, setUpdatedTask, editIcon, checkmarkIcon, deleteIcon, field, value }) => {
+const TaskList = ({ tasks, setTasks, updatedTask, setUpdatedTask, field, value }) => {
   return (
     <>
       {tasks.filter(task => task[field] === value).map((task, index) => (
@@ -105,13 +109,13 @@ const TaskList = ({ tasks, setTasks, updatedTask, setUpdatedTask, editIcon, chec
             onClick={() => handleTaskUpdate(task.id)}
             className="btn btn-square btn-ghost"
           >
-            {editIcon}
+            <EditIcon />
           </button>
           <button
             onClick={() => handleTaskDelete(task.id)}
             className="btn btn-square btn-ghost"
           >
-            {deleteIcon}
+            <DeleteIcon />
           </button>
           </>
           )
@@ -119,13 +123,13 @@ const TaskList = ({ tasks, setTasks, updatedTask, setUpdatedTask, editIcon, chec
         (
           <>
             <button onClick={() => handleTaskUpdate(task.id)} className="btn btn-square btn-ghost">
-            {!showTheWordSave && updatedTask.updateId === task.id ? (<span>Save</span>) : (<span>{editIcon}</span>)}
+            {!showTheWordSave && updatedTask.updateId === task.id ? (<span>Save</span>) : (<span><EditIcon /></span>)}
             </button>
             <button onClick={() => handleTaskComplete(task.id)} className="btn btn-square btn-ghost">
-              {checkmarkIcon}
+              <CheckmarkIcon />
             </button>
             <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
-              {deleteIcon}
+              <DeleteIcon />
             </button>
           </>
         )}

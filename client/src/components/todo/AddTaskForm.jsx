@@ -2,9 +2,7 @@ import { useState, useEffect } from 'react'
 import { useDispatch } from "react-redux"
 import { addTask } from '../../redux/taskSlice'
 
-const AddTaskForm = ({ tasks, setTasks }) => {
-  const [ taskText, setTaskText ] = useState("")
-  const [ priority, setPriority ] = useState("Normal")
+const AddTaskForm = () => {
   const dispatch = useDispatch() 
 
   const [ taskCreateForm, setTaskCreateForm ] = useState({
@@ -16,14 +14,14 @@ const AddTaskForm = ({ tasks, setTasks }) => {
     pinned: false
   })
 
-  useEffect(() => {
-    console.log("taskCreateForm", taskCreateForm)
-  }, [taskCreateForm])
+  // useEffect(() => {
+  //   console.log("taskCreateForm", taskCreateForm)
+  // }, [taskCreateForm])
 
   const handleTaskAdd = () => {
+    console.log("handleTaskAdd taskCreateForm", taskCreateForm)
     // Add to todo list
     dispatch(addTask(taskCreateForm))
-    
     // Clear out form
     setTaskCreateForm({ text: "", priority: "Normal"})
   }

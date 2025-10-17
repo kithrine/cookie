@@ -13,6 +13,8 @@
 - Recovery of all deleted tasks
 - Tooltips for all the icons/buttons that edit/delete/complete/undo
 - Really need a Timestamp/date key added to the schema for everything that updates when the user edits something and makes it go to the top (FML)
+- Spinners
+- Toasts/Alerts!
 
 ## Schema notes
 Task: {
