@@ -2,6 +2,7 @@ import "dotenv/config"
 import express from "express"
 import cors from "cors"
 import mongoose from "mongoose"
+import taskIndex from "./tasks/taskIndex.js"
 
 console.log(process.env.MONGODB_URL)
 
@@ -10,12 +11,18 @@ app.use(express.json())
 app.use(cors())
 const port = process.env.EXPRESS_PORT
 
-app.get("/", (req, res) => {
-  res.status(404).json({
-    success: false,
-    data: "404"
-  })
+app.get('/', (req, res) => {
+  res.send('Hello World!')
 })
+
+// app.all("*", (req, res) => {
+//   res.status(404).json({
+//     success: false,
+//     data: "404"
+//   })
+// })
+
+app.use("/tasks", taskIndex)
 
 try {
   const mongoURL = process.env.MONGODB_URL || ""

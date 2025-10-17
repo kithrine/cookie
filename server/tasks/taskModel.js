@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import taskSchema from "./taskSchema";
+import taskSchema from "./taskSchema.js";
 
 taskSchema.set("toJSON", {
   transform: (doc, ret, options) => {

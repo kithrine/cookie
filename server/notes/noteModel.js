@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import noteSchema from "./noteSchema";
+import noteSchema from "./noteSchema.js";
 
 noteSchema.set("toJSON", {
   transform: (doc, ret, options) => {
