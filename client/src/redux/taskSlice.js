@@ -15,11 +15,11 @@ const initialState = {
   tasks: []
 }
 
-// Get All Tasks
-export const getAllTasks = createAsyncThunk("task/getAll", async ({ field, value }) => {
-  console.log("redux getAllTasks");
-  const response = await taskService.taskGetAll(field, value);
-  console.log("redux getAllTasks response", response);
+// Get Many Tasks
+export const getManyTasks = createAsyncThunk("task/getMany", async ({ field, value }) => {
+  console.log("redux getManyTasks");
+  const response = await taskService.taskGetMany(field, value);
+  console.log("redux getManyTasks response", response);
   return response.data;
 });
 
@@ -36,21 +36,21 @@ export const taskSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-    // Get All Tasks
-    .addCase(getAllTasks.pending, (state, action) => {
-      console.log("taskSlice getAllTasks.pending", action.payload);
+    // Get Many Tasks
+    .addCase(getManyTasks.pending, (state, action) => {
+      console.log("taskSlice getManyTasks.pending", action.payload);
       state.loading = true;
       state.success = false;
     })
-    .addCase(getAllTasks.fulfilled, (state, action) => {
-      console.log("taskSlice getAllTasks.fulfilled", action.payload);
+    .addCase(getManyTasks.fulfilled, (state, action) => {
+      console.log("taskSlice getManyTasks.fulfilled", action.payload);
       console.log(action.payload.tasks);
       state.loading = false;
       state.tasks = action.payload.tasks;
       state.success = true;
     })
-    .addCase(getAllTasks.rejected, (state, action) => {
-      console.log("taskSlice getAllTasks.rejected", action.payload);
+    .addCase(getManyTasks.rejected, (state, action) => {
+      console.log("taskSlice getManyTasks.rejected", action.payload);
       state.loading = false;
       state.success = false;
     })

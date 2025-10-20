@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { ImUndo2 } from "react-icons/im";
 import { useDispatch, useSelector } from 'react-redux';
-import { getAllTasks } from '../../redux/taskSlice';
+import { getManyTasks } from '../../redux/taskSlice';
 import EditIcon from '../icons/EditIcon';
 import CheckmarkIcon from '../icons/CheckmarkIcon';
 import DeleteIcon from '../icons/DeleteIcon';
@@ -14,8 +14,8 @@ const Tasks = ({ updatedTask, setUpdatedTask, field, value }) => {
   const dispatch = useDispatch()
 
   // useEffect(() => {
-  //   dispatch(getAllTasks({ field, value }))
-  //   console.log("getAllTasks", getAllTasks)
+  //   dispatch(getManyTasks({ field, value }))
+  //   console.log("getManyTasks", getManyTasks)
   // }, [])
   
   // Order the tasks so that the newest ones appear at the top
