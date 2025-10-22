@@ -15,6 +15,7 @@
 - Really need a Timestamp/date key added to the schema for everything that updates when the user edits something and makes it go to the top (FML)
 - Spinners
 - Toasts/Alerts!
+- Order stuff according to date (most recent at the top)
 
 ## Schema notes
 Task: {
