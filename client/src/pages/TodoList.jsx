@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import AddTaskForm from '../components/todo/AddTaskForm'
+import { getManyTasks } from '../redux/taskSlice'
 import Tasks from '../components/todo/Tasks'
 import AddNoteForm from '../components/notes/AddNoteForm'
 import CompletedTasks from '../components/todo/CompletedTasks'
@@ -10,21 +11,12 @@ import UrgentTasks from '../components/todo/UrgentTasks'
 import HighTasks from '../components/todo/HighTasks'
 import NormalTasks from '../components/todo/NormalTasks'
 import LowTasks from '../components/todo/LowTasks'
-import { getManyTasks } from '../redux/taskSlice'
 
-const Todo = () => {
+const TodoList = () => {
   // const [ tasks, setTasks ] = useState(JSON.parse(localStorage.getItem("tasks")) || [])
   const [ notes, setNotes ] = useState(JSON.parse(localStorage.getItem("notes")) || [])
-  const { tasks } = useSelector((state) => state.task)
+  const { tasks } = useSelector((state) => state.tasks)
   const dispatch = useDispatch()
-
-  const [ updatedTask, setUpdatedTask ] = useState({
-    showUpdate: false,
-    updateId: "",
-    updateText: "",
-    updatePriority: "",
-    updateStatus: ""
-  })
 
   // Order the tasks so that the newest ones appear at the top
   // let reversedTasks = tasks.toReversed()
@@ -79,7 +71,7 @@ const Todo = () => {
 
           <AddTaskForm />
 
-          <ActiveTasks updatedTask={updatedTask} setUpdatedTask={setUpdatedTask} />
+          <ActiveTasks />
           
         </div>
 
@@ -90,7 +82,7 @@ const Todo = () => {
           Completed
         </label>
         <div className="tab-content bg-base-100 border-base-300 p-6">
-          <CompletedTasks updatedTask={updatedTask} setUpdatedTask={setUpdatedTask} />
+          <CompletedTasks />
         </div>
 
         <label className="tab">
@@ -117,7 +109,7 @@ const Todo = () => {
         </span>
         </label>
         <div className="tab-content bg-base-100 border-base-300 p-6">
-          <UrgentTasks updatedTask={updatedTask} setUpdatedTask={setUpdatedTask} />
+          <UrgentTasks />
         </div>
 
         <label className="tab opacity-80 hover:opacity-100">
@@ -129,7 +121,7 @@ const Todo = () => {
         </span>
         </label>
         <div className="tab-content bg-base-100 border-base-300 p-6">
-          <HighTasks updatedTask={updatedTask} setUpdatedTask={setUpdatedTask} />
+          <HighTasks />
         </div>
 
         <label className="tab opacity-80 hover:opacity-100">
@@ -141,7 +133,7 @@ const Todo = () => {
           </span>
         </label>
         <div className="tab-content bg-base-100 border-base-300 p-6">
-          <NormalTasks updatedTask={updatedTask} setUpdatedTask={setUpdatedTask} />
+          <NormalTasks />
         </div>
 
         <label className="tab opacity-80 hover:opacity-100">
@@ -155,11 +147,11 @@ const Todo = () => {
           </span>
         </label>
         <div className="tab-content bg-base-100 border-base-300 p-6">
-          <LowTasks updatedTask={updatedTask} setUpdatedTask={setUpdatedTask} />
+          <LowTasks />
         </div>
       </div>
     </>
   )
 }
 
-export default Todo
+export default TodoList

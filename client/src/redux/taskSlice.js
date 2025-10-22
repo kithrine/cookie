@@ -30,27 +30,35 @@ export const addTask = createAsyncThunk("task/create", async (taskCreateForm) =>
   return response.data
 })
 
+// Update Task
+export const updateTask = createAsyncThunk("task/update", async ({id, editTask}) => {
+  console.log("updateTask Slice editTask", editTask)
+  const response = await taskService.taskUpdate(id, editTask)
+  console.log("updateTask response", response)
+  return response.data
+})
+
 export const taskSlice = createSlice({
-  name: "task",
+  name: "tasks",
   initialState,
   reducers: {},
   extraReducers: (builder) => {
     builder
     // Get Many Tasks
     .addCase(getManyTasks.pending, (state, action) => {
-      console.log("taskSlice getManyTasks.pending", action.payload);
+      // console.log("taskSlice getManyTasks.pending", action.payload);
       state.loading = true;
       state.success = false;
     })
     .addCase(getManyTasks.fulfilled, (state, action) => {
-      console.log("taskSlice getManyTasks.fulfilled", action.payload);
-      console.log(action.payload.tasks);
+      // console.log("taskSlice getManyTasks.fulfilled", action.payload);
+      // console.log(action.payload.tasks);
       state.loading = false;
       state.tasks = action.payload.tasks;
       state.success = true;
     })
     .addCase(getManyTasks.rejected, (state, action) => {
-      console.log("taskSlice getManyTasks.rejected", action.payload);
+      // console.log("taskSlice getManyTasks.rejected", action.payload);
       state.loading = false;
       state.success = false;
     })
@@ -61,12 +69,28 @@ export const taskSlice = createSlice({
       state.loading = true
     })
     .addCase(addTask.fulfilled, (state, action) => {
-      console.log("taskSlice addTask.fulfilled", action.payload)
+      // console.log("taskSlice addTask.fulfilled", action.payload)
       state.loading = false
       state.tasks = [...state.tasks, action.payload.task]
     })
     .addCase(addTask.rejected, (state, action) => {
       // console.log("taskSlice addTask.rejected", action.payload)
+      state.loading = false
+    })
+
+    // Update Task
+    .addCase(updateTask.pending, (state, action) => {
+      console.log("taskSlice updateTask.pending", action.payload)
+      state.loading = true
+    })
+    .addCase(updateTask.fulfilled, (state, action) => {
+      console.log("taskSlice updateTask.fulfilled", action.payload)
+      state.loading = false
+      state.task = action.payload.task
+      state.tasks = state.tasks.map(task => task.id === action.payload.task.id ? action.payload.task : task)
+    })
+    .addCase(updateTask.rejected, (state, action) => {
+      console.log("taskSlice updateTask.rejected", action.payload)
       state.loading = false
     })
   }
