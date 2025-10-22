@@ -8,7 +8,7 @@ import DeleteIcon from '../icons/DeleteIcon';
 
 const Tasks = ({ field, value }) => {
   const { tasks, task } = useSelector((state) => state.tasks)
-  const { isEditing, setIsEditing } = useState(false)
+  const [ isEditing, setIsEditing ] = useState(false)
   const [ editTask, setEditTask ] = useState({
     id: "",
     title: "",
@@ -16,7 +16,7 @@ const Tasks = ({ field, value }) => {
     priority: "",
     status: "",
     date: Date.now,
-    pinned: ""
+    pinned: false
   })
   // console.log("tasks", tasks)
 
@@ -52,13 +52,23 @@ const Tasks = ({ field, value }) => {
   }
 
   const handleTaskComplete = (task, id) => {
-    // Set editTask to the task clicked on
-    setEditTask({ ...task })  
     // Dispatch task update with just the status updated to "Completed"
-    dispatch(updateTask({ id, editTask: { ...editTask, date: new Date(), status: "Completed" }}))
-    setEditTask({ id: "" })
+    dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Completed" }}))
+    // setEditTask({ id: "" })
+  }
 
-    // let editTasks = tasks.map(task =>  task.id === id ? { id: id, text: task.text, priority: task.priority, status: "Completed" } : task)
+  const handleTaskCompleteUndo = (task, id) => {
+    console.log("handleTaskCompleteUndo what is task? INSTANT CLICK task", task, id)
+
+    console.log("handleTaskCompleteUndo editTask after setting to ...task", editTask)
+
+    // Dispatch task update with just the status updated to "Active"
+    dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Active" }}))
+    console.log("handleTaskCompleteUndo editTask AFTER dispatch", editTask)
+
+    // setEditTask({ id: "" })
+    console.log("handleTaskCompleteUndo editTask LASTTTTTT after setting id to ''", editTask)
+
   }
 
   const handleTaskDelete = (id) => {
@@ -66,9 +76,6 @@ const Tasks = ({ field, value }) => {
     let editTasks = tasks.filter(task => task.id !== id)
   }
 
-  const handleTaskCompleteUndo = (id) => {
-    let editTasks = tasks.map(task => task.id === id ? { id: id, text: task.text, priority: task.priority, status: "Active" } : task)
-  }
 
   return (
     <>
@@ -162,12 +169,19 @@ const Tasks = ({ field, value }) => {
           {field === "status" && value === "Completed" ? (
             <>
               <div className="flex gap-x-1">
-                <button onClick={() => handleTaskCompleteUndo(task.id)} className="btn btn-square btn-ghost">
+                <button onClick={() => handleTaskCompleteUndo(task, task.id)} className="btn btn-square btn-ghost">
                   <ImUndo2 size={20} />
                 </button>
-                <button onClick={() => handleTaskUpdate(task, task.id)} className="btn btn-square btn-ghost">
-                  <EditIcon />
+                {editTask.id === task.id ? (
+                <button onClick={() => handleTaskUpdate(editTask.id)} className="btn btn-square btn-ghost">
+                  <span>Save</span>
                 </button>
+              )
+              : (
+                <button onClick={() => handleShowTaskEdit(task, task.id)} className="btn btn-square btn-ghost">
+                  <span><EditIcon /></span>
+                </button>
+              )}
                 <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
                   <DeleteIcon />
                 </button>
@@ -188,6 +202,17 @@ const Tasks = ({ field, value }) => {
                   <span><EditIcon /></span>
                 </button>
               )}
+              {/* Open the modal using document.getElementById('ID').showModal() method */}
+{/* <button className="btn" onClick={()=>document.getElementById('my_modal_2').showModal()}>open modal</button>
+<dialog id="my_modal_2" className="modal">
+  <div className="modal-box">
+    <h3 className="font-bold text-lg">Hello!</h3>
+    <p className="py-4">{task.id}</p>
+  </div>
+  <form method="dialog" className="modal-backdrop">
+    <button>close</button>
+  </form>
+</dialog> */}
               <button onClick={() => handleTaskComplete(task, task.id)} className="btn btn-square btn-ghost">
                 <CheckmarkIcon />
               </button>
