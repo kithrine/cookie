@@ -11,6 +11,14 @@ const taskService = {
       { headers: { "Content-Type": "application/json" } }
     )
   },
+  taskUpdate: async (id, editTask) => {
+    console.log("taskUpdate SERVICE!!!!!!!!!!!!!!!", editTask)
+    return await axios.put(
+      `${import.meta.env.VITE_NODE_SERVER_URL}/tasks/${id}`,
+      editTask,
+      { headers: { "Content-Type": "application/json" } }
+    )
+  },
 }
 
 export default taskService

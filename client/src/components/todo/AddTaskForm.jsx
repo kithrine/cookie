@@ -30,7 +30,7 @@ const AddTaskForm = () => {
     <>
       <fieldset className="fieldset">
             <legend className="fieldset-legend tracking-wider uppercase text-sm">Add a new task:</legend>
-            <div className="flex gap-x-4">
+            <div className="md:flex xs:flex-col gap-x-4">
               <input id="add-task-text" type="text" className="input bg-neutral w-[65%]" placeholder="What to do..." value={taskCreateForm.text} onChange={(e) => setTaskCreateForm({ ...taskCreateForm, text: e.target.value })} />
               <label id="select-priority-bg" className="select bg-neutral">
                 <span className="label opacity-">Priority Level</span>

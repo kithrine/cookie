@@ -1,17 +1,30 @@
 import { useState, useEffect } from 'react'
 import { ImUndo2 } from "react-icons/im";
 import { useDispatch, useSelector } from 'react-redux';
-import { getManyTasks } from '../../redux/taskSlice';
+import { updateTask } from '../../redux/taskSlice';
 import EditIcon from '../icons/EditIcon';
 import CheckmarkIcon from '../icons/CheckmarkIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 
-const Tasks = ({ updatedTask, setUpdatedTask, field, value }) => {
+const Tasks = ({ field, value }) => {
   const [ showTheWordSave, setShowTheWordSave ] = useState(false)
-  const { tasks } = useSelector((state) => state.task)
+  const { tasks, task } = useSelector((state) => state.tasks)
+  const [ editTask, setEditTask ] = useState({
+    id: "",
+    title: "",
+    text: "",
+    priority: "",
+    status: "",
+    date: Date.now,
+    pinned: ""
+  })
   // console.log("tasks", tasks)
 
   const dispatch = useDispatch()
+
+  // useEffect(() => {
+  //   setEditTask(task)
+  // }, [task])
 
   // useEffect(() => {
   //   dispatch(getManyTasks({ field, value }))
@@ -22,41 +35,37 @@ const Tasks = ({ updatedTask, setUpdatedTask, field, value }) => {
   let reversedTasks = tasks.toReversed()
   // let activeTasks = tasks.toReversed().filter(task => task.status === "Active")
 
+  const handleShowTaskEdit = (task, id) => {
+    console.log("handleShowTaskEdit task id", task, id)
+    // Start editing
+    setEditTask({ ...task })
+  }
+
   const handleTaskUpdate = (id) => {
-    // Show editing text input (Open)
-    if (!updatedTask.showUpdate) { // if the showUpdate is false
-      // Get task based on id
-      setShowTheWordSave(false)
-      const editTask = tasks.find(task => task.id === id)
-      setUpdatedTask({ showUpdate: true, updateId: editTask.id, updateText: editTask.text, updatePriority: editTask.priority, updateStatus: editTask.status })
-    } 
-    // Hide editing input and update the task (Close)
-    else {
-      setShowTheWordSave(true)
-      let newTasks = tasks.map((task) => task.id === updatedTask.updateId ? { id: updatedTask.updateId, text: updatedTask.updateText, priority: updatedTask.updatePriority, status: updatedTask.updateStatus  } : task)
-      setTasks(newTasks)
-      localStorage.setItem("tasks", JSON.stringify(newTasks))
-      setUpdatedTask({ showUpdate: false, updateId: "", updateText: "", updatePriority: "", updateStatus: "" })
-    }
+    // Save
+    // Dispatch save slice/service
+    dispatch(updateTask({ id, editTask: { ...editTask, date: new Date() }}))
+    // Update local state
+    setEditTask({ id: "" })
   }
 
   const handleTaskDelete = (id) => {
     // Filter out existing tasks by id and return new array without the deleted task
-    let updatedTasks = tasks.filter(task => task.id !== id)
-    setTasks(updatedTasks)
-    localStorage.setItem("tasks", JSON.stringify(updatedTasks))
+    let editTasks = tasks.filter(task => task.id !== id)
+    // setTasks(editTasks)
+    // localStorage.setItem("tasks", JSON.stringify(editTasks))
   }
 
   const handleTaskComplete = (id) => {
-    let updatedTasks = tasks.map(task =>  task.id === id ? { id: id, text: task.text, priority: task.priority, status: "Completed" } : task)
-    setTasks(updatedTasks)
-    localStorage.setItem("tasks", JSON.stringify(updatedTasks))
+    let editTasks = tasks.map(task =>  task.id === id ? { id: id, text: task.text, priority: task.priority, status: "Completed" } : task)
+    // setTasks(editTasks)
+    // localStorage.setItem("tasks", JSON.stringify(editTasks))
   }
 
   const handleTaskCompleteUndo = (id) => {
-    let updatedTasks = tasks.map(task => task.id === id ? { id: id, text: task.text, priority: task.priority, status: "Active" } : task)
-    setTasks(updatedTasks)
-    localStorage.setItem("tasks", JSON.stringify(updatedTasks))
+    let editTasks = tasks.map(task => task.id === id ? { id: id, text: task.text, priority: task.priority, status: "Active" } : task)
+    // setTasks(editTasks)
+    // localStorage.setItem("tasks", JSON.stringify(editTasks))
   }
 
   return (
@@ -71,43 +80,54 @@ const Tasks = ({ updatedTask, setUpdatedTask, field, value }) => {
           </div>
           <div className="list-col-grow">
             <div>
-              {updatedTask.showUpdate && updatedTask.updateId === task.id ? (
+              {task.id === editTask.id ? (
                 <div className="flex flex-col">
-                  <select
-                    className="badge badge-neutral border-base-content/50"
-                    value={updatedTask.updatePriority}
-                    onChange={(e) =>
-                      setUpdatedTask({
-                        ...updatedTask,
-                        updatePriority: e.target.value,
-                      })
-                    }
-                  >
-                    <option disabled value={task.priority} className="bg-base-200">
-                      {task.priority}
-                    </option>
-                    <option value="Low" className="bg-info text-neutral hover:text-neutral-content">
-                      Low
-                    </option>
-                    <option value="Normal" className="bg-success text-neutral hover:text-neutral-content">
-                      Normal
-                    </option>
-                    <option value="High" className="bg-warning text-neutral hover:text-neutral-content">
-                      High
-                    </option>
-                    <option value="Urgent" className="bg-error text-neutral hover:text-neutral-content">
-                      Urgent
-                    </option>
-                  </select>
+                  <div className="flex gap-x-2 items-center">
+                    <select
+                      className="badge badge-neutral border-base-content/50"
+                      value={editTask.priority}
+                      onChange={(e) =>
+                        setEditTask({
+                          ...editTask,
+                          priority: e.target.value,
+                        })
+                      }
+                    >
+                      <option disabled value={task.priority} className="bg-base-200">
+                        {task.priority}
+                      </option>
+                      <option value="Low" className="bg-info text-neutral hover:text-neutral-content">
+                        Low
+                      </option>
+                      <option value="Normal" className="bg-success text-neutral hover:text-neutral-content">
+                        Normal
+                      </option>
+                      <option value="High" className="bg-warning text-neutral hover:text-neutral-content">
+                        High
+                      </option>
+                      <option value="Urgent" className="bg-error text-neutral hover:text-neutral-content">
+                        Urgent
+                      </option>
+                    </select>
+                    <span className="text-xs">
+                      {new Date(task.date).toLocaleString("en-US", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                        hour: "numeric",
+                        minute: "numeric"
+                      })}
+                    </span>
+                  </div>
                   <input
                     type="text"
                     placeholder="Edit task..."
                     className="input input-sm mt-1 text-base mb-1 w-full"
-                    value={updatedTask.updateText}
+                    value={editTask.text}
                     onChange={(e) =>
-                      setUpdatedTask({
-                        ...updatedTask,
-                        updateText: e.target.value,
+                      setEditTask({
+                        ...editTask,
+                        text: e.target.value,
                         updateStatus: task.status,
                       })
                     }
@@ -115,11 +135,22 @@ const Tasks = ({ updatedTask, setUpdatedTask, field, value }) => {
                 </div>
               ) : (
                 <>
-                  <div
-                    className={`badge ${
-                      task.priority === "Low" ? "badge-info" : task.priority === "Normal" ? "badge-success" : task.priority === "High" ? "badge-warning" : task.priority === "Urgent" ? "badge-error" : "badge-neutral"}`}
-                  >
-                    {task.priority}
+                  <div className="flex gap-x-3 items-center">
+                    <div
+                      className={`badge ${
+                        task.priority === "Low" ? "badge-info" : task.priority === "Normal" ? "badge-success" : task.priority === "High" ? "badge-warning" : task.priority === "Urgent" ? "badge-error" : "badge-neutral"}`}
+                    >
+                      {task.priority}
+                    </div>
+                    <span className="text-xs">
+                      {new Date(task.date).toLocaleString("en-US", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                        hour: "numeric",
+                        minute: "numeric"
+                      })}
+                    </span>
                   </div>
                   <div className="pt-2 pb-1.5 text-base">{task.text}</div>
                 </>
@@ -128,29 +159,40 @@ const Tasks = ({ updatedTask, setUpdatedTask, field, value }) => {
           </div>
           {field === "status" && value === "Completed" ? (
             <>
-          <button onClick={() => handleTaskCompleteUndo(task.id)} className="btn btn-square btn-ghost">
-            <ImUndo2 size={20} />
-          </button>
-          <button onClick={() => handleTaskUpdate(task.id)} className="btn btn-square btn-ghost">
-            <EditIcon />
-          </button>
-          <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
-            <DeleteIcon />
-          </button>
-          </>
+              <div className="flex gap-x-1">
+                <button onClick={() => handleTaskCompleteUndo(task.id)} className="btn btn-square btn-ghost">
+                  <ImUndo2 size={20} />
+                </button>
+                <button onClick={() => handleTaskUpdate(task, task.id)} className="btn btn-square btn-ghost">
+                  <EditIcon />
+                </button>
+                <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
+                  <DeleteIcon />
+                </button>
+              </div>
+            </>
           )
         :
         (
           <>
-            <button onClick={() => handleTaskUpdate(task.id)} className="btn btn-square btn-ghost">
-            {!showTheWordSave && updatedTask.updateId === task.id ? (<span>Save</span>) : (<span><EditIcon /></span>)}
-            </button>
-            <button onClick={() => handleTaskComplete(task.id)} className="btn btn-square btn-ghost">
-              <CheckmarkIcon />
-            </button>
-            <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
-              <DeleteIcon />
-            </button>
+            <div className="flex gap-x-1">
+              {editTask.id === task.id ? (
+                <button onClick={() => handleTaskUpdate(editTask.id)} className="btn btn-square btn-ghost">
+                  <span>Save</span>
+                </button>
+              )
+              : (
+                <button onClick={() => handleShowTaskEdit(task, task.id)} className="btn btn-square btn-ghost">
+                  <span><EditIcon /></span>
+                </button>
+              )}
+              <button onClick={() => handleTaskComplete(task.id)} className="btn btn-square btn-ghost">
+                <CheckmarkIcon />
+              </button>
+              <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
+                <DeleteIcon />
+              </button>
+            </div>
           </>
         )}
         </li>

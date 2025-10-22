@@ -32,3 +32,4 @@ Task: {
 - User input for creating their own note categories
 - Delete for completed tasks
 - Definitely some more animations/motion
+- Onblur for updating task or disable all other pencils w/ modal/alert
