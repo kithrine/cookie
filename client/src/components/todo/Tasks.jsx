@@ -7,8 +7,8 @@ import CheckmarkIcon from '../icons/CheckmarkIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 
 const Tasks = ({ field, value }) => {
-  const [ showTheWordSave, setShowTheWordSave ] = useState(false)
   const { tasks, task } = useSelector((state) => state.tasks)
+  const { isEditing, setIsEditing } = useState(false)
   const [ editTask, setEditTask ] = useState({
     id: "",
     title: "",
@@ -38,6 +38,7 @@ const Tasks = ({ field, value }) => {
   const handleShowTaskEdit = (task, id) => {
     console.log("handleShowTaskEdit task id", task, id)
     // Start editing
+    setIsEditing(true)
     setEditTask({ ...task })
   }
 
@@ -46,26 +47,27 @@ const Tasks = ({ field, value }) => {
     // Dispatch save slice/service
     dispatch(updateTask({ id, editTask: { ...editTask, date: new Date() }}))
     // Update local state
+    setIsEditing(false)
     setEditTask({ id: "" })
+  }
+
+  const handleTaskComplete = (task, id) => {
+    // Set editTask to the task clicked on
+    setEditTask({ ...task })  
+    // Dispatch task update with just the status updated to "Completed"
+    dispatch(updateTask({ id, editTask: { ...editTask, date: new Date(), status: "Completed" }}))
+    setEditTask({ id: "" })
+
+    // let editTasks = tasks.map(task =>  task.id === id ? { id: id, text: task.text, priority: task.priority, status: "Completed" } : task)
   }
 
   const handleTaskDelete = (id) => {
     // Filter out existing tasks by id and return new array without the deleted task
     let editTasks = tasks.filter(task => task.id !== id)
-    // setTasks(editTasks)
-    // localStorage.setItem("tasks", JSON.stringify(editTasks))
-  }
-
-  const handleTaskComplete = (id) => {
-    let editTasks = tasks.map(task =>  task.id === id ? { id: id, text: task.text, priority: task.priority, status: "Completed" } : task)
-    // setTasks(editTasks)
-    // localStorage.setItem("tasks", JSON.stringify(editTasks))
   }
 
   const handleTaskCompleteUndo = (id) => {
     let editTasks = tasks.map(task => task.id === id ? { id: id, text: task.text, priority: task.priority, status: "Active" } : task)
-    // setTasks(editTasks)
-    // localStorage.setItem("tasks", JSON.stringify(editTasks))
   }
 
   return (
@@ -80,7 +82,7 @@ const Tasks = ({ field, value }) => {
           </div>
           <div className="list-col-grow">
             <div>
-              {task.id === editTask.id ? (
+              {task.id === editTask.id && isEditing ? (
                 <div className="flex flex-col">
                   <div className="flex gap-x-2 items-center">
                     <select
@@ -186,7 +188,7 @@ const Tasks = ({ field, value }) => {
                   <span><EditIcon /></span>
                 </button>
               )}
-              <button onClick={() => handleTaskComplete(task.id)} className="btn btn-square btn-ghost">
+              <button onClick={() => handleTaskComplete(task, task.id)} className="btn btn-square btn-ghost">
                 <CheckmarkIcon />
               </button>
               <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
