@@ -2,7 +2,7 @@
 
 ## To Do
 - Make theme controller dropdown using DaisyUI themes (grab code from Mr.Dean's Student Portal)
-- Pinned notes/tasks??
+- Pinned notes/tasks?? (React Icons search for: pushpin and unpin)
 - Modals (Archive vs Permanently delete)
 - Undo action for complete, archive that puts it back on the to do list/notes list
 - Alert on the pages when there are no Completed, Notes, Urgent Tasks, etc. saying that "You currently have no _____, Please add a task/note blah blah blah"
@@ -16,6 +16,7 @@
 - Spinners
 - Toasts/Alerts!
 - Order stuff according to date (most recent at the top)
+- "Archived On:" prefix to the task date on the Archive page
 
 ## Schema notes
 Task: {
