@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
-import { ImUndo2 } from "react-icons/im";
 import { useDispatch, useSelector } from 'react-redux';
 import { updateTask } from '../../redux/taskSlice';
+import { ImUndo2 } from "react-icons/im";
+import { IoArchiveSharp } from "react-icons/io5";
 import EditIcon from '../icons/EditIcon';
 import CheckmarkIcon from '../icons/CheckmarkIcon';
 import DeleteIcon from '../icons/DeleteIcon';
@@ -18,6 +19,7 @@ const Tasks = ({ field, value }) => {
     date: Date.now,
     pinned: false
   })
+  const [ taskToArchiveOrDelete, setTaskToArchiveOrDelete ] = useState({})
   // console.log("tasks", tasks)
 
   const dispatch = useDispatch()
@@ -54,21 +56,16 @@ const Tasks = ({ field, value }) => {
   const handleTaskComplete = (task, id) => {
     // Dispatch task update with just the status updated to "Completed"
     dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Completed" }}))
-    // setEditTask({ id: "" })
   }
 
   const handleTaskCompleteUndo = (task, id) => {
-    console.log("handleTaskCompleteUndo what is task? INSTANT CLICK task", task, id)
-
-    console.log("handleTaskCompleteUndo editTask after setting to ...task", editTask)
-
     // Dispatch task update with just the status updated to "Active"
     dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Active" }}))
-    console.log("handleTaskCompleteUndo editTask AFTER dispatch", editTask)
+  }
 
-    // setEditTask({ id: "" })
-    console.log("handleTaskCompleteUndo editTask LASTTTTTT after setting id to ''", editTask)
-
+  const handleTaskArchive = (task, id) => {
+    // Dispatch task update with just the status updated to "Archived"
+    dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Archived" }}))
   }
 
   const handleTaskDelete = (id) => {
@@ -182,6 +179,9 @@ const Tasks = ({ field, value }) => {
                   <span><EditIcon /></span>
                 </button>
               )}
+                <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
+                <IoArchiveSharp size={20} />
+                </button>
                 <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
                   <DeleteIcon />
                 </button>
@@ -202,19 +202,11 @@ const Tasks = ({ field, value }) => {
                   <span><EditIcon /></span>
                 </button>
               )}
-              {/* Open the modal using document.getElementById('ID').showModal() method */}
-{/* <button className="btn" onClick={()=>document.getElementById('my_modal_2').showModal()}>open modal</button>
-<dialog id="my_modal_2" className="modal">
-  <div className="modal-box">
-    <h3 className="font-bold text-lg">Hello!</h3>
-    <p className="py-4">{task.id}</p>
-  </div>
-  <form method="dialog" className="modal-backdrop">
-    <button>close</button>
-  </form>
-</dialog> */}
               <button onClick={() => handleTaskComplete(task, task.id)} className="btn btn-square btn-ghost">
                 <CheckmarkIcon />
+              </button>
+              <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
+              <IoArchiveSharp size={20} />
               </button>
               <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
                 <DeleteIcon />
