@@ -4,7 +4,7 @@ const taskCreate = async (req, res) => {
   const { title, text, priority, status, date, pinned } = req.body
 
   // Validation
-  if ((!text || text == "") || (!priority || priority == "") || (!status || status == "")) {
+  if ((!text || text == "") || (!priority || priority == "")) {
     res.status(500).json({ "message": "Task information not valid." })
   } else {
     const task = await taskModel.create({ title, text, priority, status, date, pinned })

@@ -17,9 +17,9 @@ const initialState = {
 
 // Get Many Tasks
 export const getManyTasks = createAsyncThunk("task/getMany", async ({ field, value }) => {
-  console.log("redux getManyTasks");
+  // console.log("redux getManyTasks");
   const response = await taskService.taskGetMany(field, value);
-  console.log("redux getManyTasks response", response);
+  // console.log("redux getManyTasks response", response);
   return response.data;
 });
 
@@ -35,6 +35,14 @@ export const updateTask = createAsyncThunk("task/update", async ({id, editTask})
   console.log("updateTask Slice editTask", editTask)
   const response = await taskService.taskUpdate(id, editTask)
   console.log("updateTask response", response)
+  return response.data
+})
+
+// Delete Task
+export const deleteTask = createAsyncThunk("task/delete", async (id) => {
+  console.log("deleteTask Slice id", id)
+  const response = await taskService.taskDelete(id)
+  console.log("deleteTask response", response)
   return response.data
 })
 
@@ -91,6 +99,24 @@ export const taskSlice = createSlice({
     })
     .addCase(updateTask.rejected, (state, action) => {
       console.log("taskSlice updateTask.rejected", action.payload)
+      state.loading = false
+    })
+
+    // Delete Task
+    .addCase(deleteTask.pending, (state, action) => {
+      console.log("taskSlice deleteTask.pending", action.payload)
+      state.loading = true
+    })
+    .addCase(deleteTask.fulfilled, (state, action) => {
+      console.log("taskSlice deleteTask.fulfilled", action.payload)
+      state.loading = false
+      state.task = action.payload.task
+      // state.tasks = [...state.tasks, action.payload.task]
+      // state.tasks = [...state.tasks, action.payload]
+      state.tasks = state.tasks.filter(task => task.id !== action.payload.task.id)
+    })
+    .addCase(deleteTask.rejected, (state, action) => {
+      console.log("taskSlice deleteTask.rejected", action.payload)
       state.loading = false
     })
   }

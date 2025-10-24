@@ -9,7 +9,7 @@ const taskUpdate = async (req, res) => {
   const task = await taskModel.findOneAndUpdate({ _id: id }, { title, text, priority, status, date, pinned }, { new: true})
 
   console.log("taskUpdate task", task)
-  res.status(200).json({ success: true, task: task, "message": "Successfully updated task."})
+  res.status(200).json({ success: true, task: task, message: "Successfully updated task."})
 }
 
 // make sure passing in the whole task object everytime
