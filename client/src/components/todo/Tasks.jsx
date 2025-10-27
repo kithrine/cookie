@@ -26,6 +26,7 @@ const Tasks = ({ field, value }) => {
   const dispatch = useDispatch()
 
   const deleteModalRefs = useRef(new Map())
+  const deleteConfirmationModalRefs = useRef(new Map())
 
   // useEffect(() => {
   //   setEditTask(task)
@@ -84,6 +85,11 @@ const Tasks = ({ field, value }) => {
       console.log("task in delete onClick taskToDelete", taskToDelete)
     // }
   }
+
+  const handleShowDeleteConfirmationModal = (id) => {
+    console.log("handleShowDeleteConfirmationModal", id)
+    deleteConfirmationModalRefs.current[id].showModal()
+  }
   
 
   const handleTaskDelete = (id) => {
@@ -91,6 +97,7 @@ const Tasks = ({ field, value }) => {
     // Dispatch task delete
     dispatch(deleteTask(id))
     deleteModalRefs.current[id].close()
+    deleteConfirmationModalRefs.current[id].close()
     // onClick={() => handleTaskDelete(task.id)}
   }
 
@@ -204,7 +211,7 @@ const Tasks = ({ field, value }) => {
                   <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
                   <IoArchiveSharp size={20} />
                   </button>
-                  <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
+                  <button onClick={() => handleDeleteModal(task, task.id)} className="btn btn-square btn-ghost">
                     <DeleteIcon />
                   </button>
                 </div>
@@ -239,9 +246,13 @@ const Tasks = ({ field, value }) => {
           )}
           </li>
 
-          <dialog id="delete-modal" className="modal" ref={(el) => (deleteModalRefs.current[task.id] = el)}>
-            <div className="modal-box">
-              <h3 className="font-bold text-lg tracking-wider">Are you sure you want to delete task?</h3>
+          {/* DELETE MODAL */}
+          <dialog id="delete-modal" className="modal modal-bottom sm:modal-middle" ref={(el) => (deleteModalRefs.current[task.id] = el)}>
+            <div className="modal-box lg:min-w-[50vw]">
+              <h3 className="font-bold text-lg tracking-wider">Are you sure you want to delete this task?</h3>
+              <form method="dialog">
+                <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+              </form>
               <div className="divider my-0"></div>
               <li className="bg-base-200 px-2 py-4 rounded-lg">
                 <div className="flex flex-col">
@@ -266,18 +277,46 @@ const Tasks = ({ field, value }) => {
                 </div>
               </li>
               <div className="divider my-0"></div>
-              <div role="alert" className="alert alert-error alert-soft my-2">
+              <div role="alert" className="alert alert-error alert-outline my-2">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
                 <span><b>Warning:</b> By clicking delete, your task will be permanently deleted and <u>cannot</u> be recovered.</span>
               </div>
               <p className="mb-2">If you would like to instead archive your task, please click the Archive button. Otherwise, you can click anywhere outside of this modal, the X in the top righthand corner, or click Cancel.</p>
-              <button onClick={() => handleTaskDelete(task.id)} className='btn btn-error'>Delete</button>
+              <div className="flex justify-between">
+                <div className="flex gap-x-3">
+                  <button onClick={() => handleShowDeleteConfirmationModal(task.id)} className='btn btn-error'>Delete</button>
+                  <button class="btn btn-info">Archive</button>
+                </div>
+                <form method="dialog">
+                  <button className="btn btn-outline btn-warning">Cancel</button>
+                </form>
+              </div>
             </div>
             <form method="dialog" className="modal-backdrop">
               <button>close</button>
             </form>
+          </dialog>
+
+          {/* DELETE CONFIRMATION MODAL */}
+          <dialog id="delete-confirmation-modal" className="modal" ref={(el) => (deleteConfirmationModalRefs.current[task.id] = el)}>
+            <div className="modal-box border-error/50 border-4">
+              <form method="dialog">
+                <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+              </form>
+              <h3 className="font-bold text-lg tracking-wider">Permanently delete task?</h3>
+              <div className="divider my-0"></div>
+              <p className="py-4">Deleting a task is <u>irreversible</u> and <b>cannot be undone</b>. Are you sure you want to proceed?</p>
+              <div className="flex justify-between">
+               
+                  <button onClick={() => handleTaskDelete(task.id)} className='btn btn-error'>Yes, Confirm</button>
+            
+                <form method="dialog">
+                  <button className="btn btn-outline btn-warning">No, Go Back</button>
+                </form>
+              </div>
+            </div>
           </dialog>
         </>
       ))}
