@@ -18,6 +18,7 @@
 - Order stuff according to date (most recent at the top)
 - "Archived On:" prefix to the task date on the Archive page
 - On blur for when a user tries to click something else whilst in the middle of editing a task OR hide all other buttons whilst editing OR disable all other buttons whilst editing
+- Informational on archiving tasks and where they go once archived
 
 ## Schema notes
 Task: {

@@ -9,7 +9,6 @@ const taskDelete = async (req, res) => {
   } else {
     const task = await taskModel.findOneAndDelete({ _id: id })
     res.status(200).json({ success: true, task: task, message: "Task deleted."})
- 
   }
 }
 

@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react'
 import './App.css'
 import Navbar from './components/Navbar'
 import TodoList from './pages/TodoList'
+import { Toaster } from "react-hot-toast"
 
 function App() {
   
   return ( 
     <>
+    <Toaster />
       <div data-theme="coffee" className="min-h-screen font-rubik coffee-bg-autumn">
         <Navbar />
         <div className="px-5 py-6 md:px-14 md:py-8 lg:px-28 lg:py-12">

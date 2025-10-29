@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
-import { deleteTask, updateTask } from '../../redux/taskSlice';
+import { deleteTask, sortTasksByDate, updateTask } from '../../redux/taskSlice';
+import { toast } from "react-hot-toast"
 import { ImUndo2 } from "react-icons/im";
 import { IoArchiveSharp } from "react-icons/io5";
 import EditIcon from '../icons/EditIcon';
@@ -8,7 +9,10 @@ import CheckmarkIcon from '../icons/CheckmarkIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 
 const Tasks = ({ field, value }) => {
-  const { tasks, task } = useSelector((state) => state.tasks)
+  const { tasks, task, loading, success, error, status, message } = useSelector((state) => {
+    // console.log("state.tasks", state.tasks)
+    return state.tasks
+})
   const [ isEditing, setIsEditing ] = useState(false)
   const [ editTask, setEditTask ] = useState({
     id: "",
@@ -28,18 +32,17 @@ const Tasks = ({ field, value }) => {
   const deleteModalRefs = useRef(new Map())
   const deleteConfirmationModalRefs = useRef(new Map())
 
-  // useEffect(() => {
-  //   setEditTask(task)
-  // }, [task])
+  const toastRef = useRef("")
+
+  useEffect(() => {
+    // setEditTask(task)
+    dispatch(sortTasksByDate())
+  }, [tasks])
 
   // useEffect(() => {
   //   dispatch(getManyTasks({ field, value }))
   //   console.log("getManyTasks", getManyTasks)
   // }, [])
-  
-  // Order the tasks so that the newest ones appear at the top
-  let reversedTasks = tasks.toReversed()
-  // let activeTasks = tasks.toReversed().filter(task => task.status === "Active")
 
   const handleShowTaskEdit = (task, id) => {
     console.log("handleShowTaskEdit task id", task, id)
@@ -90,21 +93,92 @@ const Tasks = ({ field, value }) => {
     console.log("handleShowDeleteConfirmationModal", id)
     deleteConfirmationModalRefs.current[id].showModal()
   }
+
+  useEffect(() => {
+      console.log("status:", status, "toastRef.current", toastRef.current, status == toastRef.current)
+    if (status == toastRef.current) {
+      return
+    }
+    toastRef.current = status
+    toast(message)
+
+  //   if (status != toastRef.current) {
+  //     console.log("inside the if status != toastRef.current", status != toastRef.current)
+  //     toast(message)
+  //     console.log("toastRef.current", toastRef.current)
+  //     return
+  //   }
+    // toastRef.current = status
+
+    // if (status === "create-pending") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+    // if (status === "create-failure") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+    // if (status === "create-success") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+    // if (status === "delete-pending") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+    // if (status === "delete-failure") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+    // if (status === "delete-success") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+  }, [status]);
   
 
   const handleTaskDelete = (id) => {
     console.log("handleTaskDelete id", id)
-    // Dispatch task delete
+    // Handle toasts based on the current state after dispatching deleteTask
     dispatch(deleteTask(id))
+
+    // if (loading) {
+    //   toast("Deleting task...");
+    // } else if (success) {
+    //   toast.success("Task successfully deleted!");
+    // } else if (error) {
+    //   toast.error("Error: Task deletion failed.");
+    // }
+
+    // Dispatch task delete with toast promise
+    // toast.promise(
+    //   async () => {
+    //     await dispatch(deleteTask(id));
+    //   },
+    //    {
+    //      loading: 'Deleting task...',
+    //      success: <b>Task deleted successfully!</b>,
+    //      error: <b>Failed to delete task.</b>,
+    //    },
+    //    {
+    //     style: {
+    //       borderRadius: '10px',
+    //       background: '#120c12',
+    //       color: '#fff',
+    //     },
+    //     duration: 4000,
+    //     className: "font-rubik"
+    //    }
+    // );
+
     deleteModalRefs.current[id].close()
     deleteConfirmationModalRefs.current[id].close()
-    // onClick={() => handleTaskDelete(task.id)}
   }
 
 
   return (
     <>
-      {reversedTasks.filter(task => task[field] === value).map((task, index) => (
+      {tasks.filter(task => task[field] === value).map((task, index) => (
         <>
           <li key={task.id} className="list-row pb-1">
             <div
@@ -287,7 +361,7 @@ const Tasks = ({ field, value }) => {
               <div className="flex justify-between">
                 <div className="flex gap-x-3">
                   <button onClick={() => handleShowDeleteConfirmationModal(task.id)} className='btn btn-error'>Delete</button>
-                  <button class="btn btn-info">Archive</button>
+                  <button onClick={() => handleTaskArchive(task, task.id)} class="btn btn-info">Archive</button>
                 </div>
                 <form method="dialog">
                   <button className="btn btn-outline btn-warning">Cancel</button>
@@ -309,9 +383,14 @@ const Tasks = ({ field, value }) => {
               <div className="divider my-0"></div>
               <p className="py-4">Deleting a task is <u>irreversible</u> and <b>cannot be undone</b>. Are you sure you want to proceed?</p>
               <div className="flex justify-between">
-               
+                {!loading ? 
                   <button onClick={() => handleTaskDelete(task.id)} className='btn btn-error'>Yes, Confirm</button>
-            
+                  :
+                  <button className="btn btn-error">
+                    <span className="loading loading-spinner"></span>
+                    Loading...
+                  </button>
+                }
                 <form method="dialog">
                   <button className="btn btn-outline btn-warning">No, Go Back</button>
                 </form>

@@ -19,12 +19,13 @@ const taskService = {
       { headers: { "Content-Type": "application/json" } }
     )
   },
-  taskDelete: async (id) => {
+  taskDelete: async () => {
     console.log("taskDelete RTK Service id", id)
-    return await axios.delete(
+    const response = await axios.delete(
       `${import.meta.env.VITE_NODE_SERVER_URL}/tasks/${id}`,
       { headers: { "Content-Type": "application/json" } }
     )
+    return response
   },
 }
 

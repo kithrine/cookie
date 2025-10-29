@@ -4,6 +4,9 @@ import taskService from "./taskService"
 const initialState = {
   loading: false,
   success: false,
+  error: false,
+  status: "",
+  message: "",
   task: {
     title: "",
     text: "",
@@ -49,14 +52,17 @@ export const deleteTask = createAsyncThunk("task/delete", async (id) => {
 export const taskSlice = createSlice({
   name: "tasks",
   initialState,
-  reducers: {},
+  reducers: {
+    sortTasksByDate: (state) => {
+      state.tasks.sort((a, b) => new Date(b.date) - new Date(a.date));
+    },
+  },
   extraReducers: (builder) => {
     builder
     // Get Many Tasks
     .addCase(getManyTasks.pending, (state, action) => {
       // console.log("taskSlice getManyTasks.pending", action.payload);
       state.loading = true;
-      state.success = false;
     })
     .addCase(getManyTasks.fulfilled, (state, action) => {
       // console.log("taskSlice getManyTasks.fulfilled", action.payload);
@@ -75,15 +81,23 @@ export const taskSlice = createSlice({
     .addCase(addTask.pending, (state, action) => {
       // console.log("taskSlice addTask.pending", action.payload)
       state.loading = true
+      state.status = "create-pending"
+      state.message = "Adding task..."
     })
     .addCase(addTask.fulfilled, (state, action) => {
       // console.log("taskSlice addTask.fulfilled", action.payload)
       state.loading = false
+      state.status = "create-fulfilled"
+      state.message = "Task successfully added!"
       state.tasks = [...state.tasks, action.payload.task]
+      state.success = true;
     })
     .addCase(addTask.rejected, (state, action) => {
       // console.log("taskSlice addTask.rejected", action.payload)
       state.loading = false
+      state.success = false;
+      state.status = "create-rejected"
+      state.message = "Error. Failed to add task."
     })
 
     // Update Task
@@ -96,30 +110,45 @@ export const taskSlice = createSlice({
       state.loading = false
       state.task = action.payload.task
       state.tasks = state.tasks.map(task => task.id === action.payload.task.id ? action.payload.task : task)
+      state.success = true;
     })
     .addCase(updateTask.rejected, (state, action) => {
       console.log("taskSlice updateTask.rejected", action.payload)
       state.loading = false
+      state.success = false;
     })
 
     // Delete Task
     .addCase(deleteTask.pending, (state, action) => {
       console.log("taskSlice deleteTask.pending", action.payload)
-      state.loading = true
+      // state.loading = true
+      // state.error = false
+      state.status = "delete-pending"
+      state.message = "Deleting task..."
     })
     .addCase(deleteTask.fulfilled, (state, action) => {
       console.log("taskSlice deleteTask.fulfilled", action.payload)
-      state.loading = false
+      // state.loading = false
       state.task = action.payload.task
       // state.tasks = [...state.tasks, action.payload.task]
       // state.tasks = [...state.tasks, action.payload]
       state.tasks = state.tasks.filter(task => task.id !== action.payload.task.id)
+      // state.success = true;
+      // state.error = false
+      state.status = "delete-success"
+      state.message = "Task successfully deleted!"
     })
     .addCase(deleteTask.rejected, (state, action) => {
       console.log("taskSlice deleteTask.rejected", action.payload)
-      state.loading = false
+      // state.loading = false
+      // state.success = false;
+      // state.error = true
+      state.status = "delete-failure"
+      state.message = "Error. Failed to delete task."
     })
   }
 })
+
+export const { sortTasksByDate } = taskSlice.actions
 
 export default taskSlice.reducer
