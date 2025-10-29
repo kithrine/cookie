@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
-import { updateTask } from '../../redux/taskSlice';
+import { deleteTask, sortTasksByDate, updateTask } from '../../redux/taskSlice';
+import { toast } from "react-hot-toast"
 import { ImUndo2 } from "react-icons/im";
 import { IoArchiveSharp } from "react-icons/io5";
 import EditIcon from '../icons/EditIcon';
@@ -8,7 +9,10 @@ import CheckmarkIcon from '../icons/CheckmarkIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 
 const Tasks = ({ field, value }) => {
-  const { tasks, task } = useSelector((state) => state.tasks)
+  const { tasks, task, loading, success, error, status, message } = useSelector((state) => {
+    // console.log("state.tasks", state.tasks)
+    return state.tasks
+})
   const [ isEditing, setIsEditing ] = useState(false)
   const [ editTask, setEditTask ] = useState({
     id: "",
@@ -19,23 +23,26 @@ const Tasks = ({ field, value }) => {
     date: Date.now,
     pinned: false
   })
-  const [ taskToArchiveOrDelete, setTaskToArchiveOrDelete ] = useState({})
+  const [ showDeleteModal, setShowDeleteModal ] = useState(false)
+  const [ taskToDelete, setTaskToDelete ] = useState({})
   // console.log("tasks", tasks)
 
   const dispatch = useDispatch()
 
-  // useEffect(() => {
-  //   setEditTask(task)
-  // }, [task])
+  const deleteModalRefs = useRef(new Map())
+  const deleteConfirmationModalRefs = useRef(new Map())
+
+  const toastRef = useRef("")
+
+  useEffect(() => {
+    // setEditTask(task)
+    dispatch(sortTasksByDate())
+  }, [tasks])
 
   // useEffect(() => {
   //   dispatch(getManyTasks({ field, value }))
   //   console.log("getManyTasks", getManyTasks)
   // }, [])
-  
-  // Order the tasks so that the newest ones appear at the top
-  let reversedTasks = tasks.toReversed()
-  // let activeTasks = tasks.toReversed().filter(task => task.status === "Active")
 
   const handleShowTaskEdit = (task, id) => {
     console.log("handleShowTaskEdit task id", task, id)
@@ -68,79 +75,261 @@ const Tasks = ({ field, value }) => {
     dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Archived" }}))
   }
 
+  const handleDeleteModal = (task, id) => {
+    console.log("handleDeleteModal", task, id)
+    // if (task.id === id) {
+    
+      setTaskToDelete(task)
+      // document.getElementById('delete-modal').showModal()
+      deleteModalRefs.current[task.id].showModal()
+      // // setTaskToDelete(id)
+      // console.log("del modal firing", id)
+      // setShowDeleteModal(true)
+      console.log("task in delete onClick taskToDelete", taskToDelete)
+    // }
+  }
+
+  const handleShowDeleteConfirmationModal = (id) => {
+    console.log("handleShowDeleteConfirmationModal", id)
+    deleteConfirmationModalRefs.current[id].showModal()
+  }
+
+  useEffect(() => {
+      console.log("status:", status, "toastRef.current", toastRef.current, status == toastRef.current)
+    if (status == toastRef.current) {
+      return
+    }
+    toastRef.current = status
+    toast(message)
+
+  //   if (status != toastRef.current) {
+  //     console.log("inside the if status != toastRef.current", status != toastRef.current)
+  //     toast(message)
+  //     console.log("toastRef.current", toastRef.current)
+  //     return
+  //   }
+    // toastRef.current = status
+
+    // if (status === "create-pending") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+    // if (status === "create-failure") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+    // if (status === "create-success") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+    // if (status === "delete-pending") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+    // if (status === "delete-failure") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+    // if (status === "delete-success") {
+    //   console.log("useEffect status: is message !== '' ...  lot", status)
+    //   toast(message);
+    // }
+  }, [status]);
+  
+
   const handleTaskDelete = (id) => {
-    // Filter out existing tasks by id and return new array without the deleted task
-    let editTasks = tasks.filter(task => task.id !== id)
+    console.log("handleTaskDelete id", id)
+    // Handle toasts based on the current state after dispatching deleteTask
+    dispatch(deleteTask(id))
+
+    // if (loading) {
+    //   toast("Deleting task...");
+    // } else if (success) {
+    //   toast.success("Task successfully deleted!");
+    // } else if (error) {
+    //   toast.error("Error: Task deletion failed.");
+    // }
+
+    // Dispatch task delete with toast promise
+    // toast.promise(
+    //   async () => {
+    //     await dispatch(deleteTask(id));
+    //   },
+    //    {
+    //      loading: 'Deleting task...',
+    //      success: <b>Task deleted successfully!</b>,
+    //      error: <b>Failed to delete task.</b>,
+    //    },
+    //    {
+    //     style: {
+    //       borderRadius: '10px',
+    //       background: '#120c12',
+    //       color: '#fff',
+    //     },
+    //     duration: 4000,
+    //     className: "font-rubik"
+    //    }
+    // );
+
+    deleteModalRefs.current[id].close()
+    deleteConfirmationModalRefs.current[id].close()
   }
 
 
   return (
     <>
-      {reversedTasks.filter(task => task[field] === value).map((task, index) => (
-        <li key={task.id} className="list-row pb-1">
-          <div
-            id="task-id"
-            className="text-4xl font-thin opacity-30 tabular-nums"
-          >
-            {index + 1}
-          </div>
-          <div className="list-col-grow">
-            <div>
-              {task.id === editTask.id && isEditing ? (
-                <div className="flex flex-col">
-                  <div className="flex gap-x-2 items-center">
-                    <select
-                      className="badge badge-neutral border-base-content/50"
-                      value={editTask.priority}
+      {tasks.filter(task => task[field] === value).map((task, index) => (
+        <>
+          <li key={task.id} className="list-row pb-1">
+            <div
+              id="task-id"
+              className="text-4xl font-thin opacity-30 tabular-nums"
+            >
+              {index + 1}
+            </div>
+            <div className="list-col-grow">
+              <div>
+                {task.id === editTask.id && isEditing ? (
+                  <div className="flex flex-col">
+                    <div className="flex gap-x-2 items-center">
+                      <select
+                        className="badge badge-neutral border-base-content/50"
+                        value={editTask.priority}
+                        onChange={(e) =>
+                          setEditTask({
+                            ...editTask,
+                            priority: e.target.value,
+                          })
+                        }
+                      >
+                        <option disabled value={task.priority} className="bg-base-200">
+                          {task.priority}
+                        </option>
+                        <option value="Low" className="bg-info text-neutral hover:text-neutral-content">
+                          Low
+                        </option>
+                        <option value="Normal" className="bg-success text-neutral hover:text-neutral-content">
+                          Normal
+                        </option>
+                        <option value="High" className="bg-warning text-neutral hover:text-neutral-content">
+                          High
+                        </option>
+                        <option value="Urgent" className="bg-error text-neutral hover:text-neutral-content">
+                          Urgent
+                        </option>
+                      </select>
+                      <span className="text-xs">
+                        {new Date(task.date).toLocaleString("en-US", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                          hour: "numeric",
+                          minute: "numeric"
+                        })}
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Edit task..."
+                      className="input input-sm mt-1 text-base mb-1 w-full"
+                      value={editTask.text}
                       onChange={(e) =>
                         setEditTask({
                           ...editTask,
-                          priority: e.target.value,
+                          text: e.target.value,
+                          updateStatus: task.status,
                         })
                       }
-                    >
-                      <option disabled value={task.priority} className="bg-base-200">
-                        {task.priority}
-                      </option>
-                      <option value="Low" className="bg-info text-neutral hover:text-neutral-content">
-                        Low
-                      </option>
-                      <option value="Normal" className="bg-success text-neutral hover:text-neutral-content">
-                        Normal
-                      </option>
-                      <option value="High" className="bg-warning text-neutral hover:text-neutral-content">
-                        High
-                      </option>
-                      <option value="Urgent" className="bg-error text-neutral hover:text-neutral-content">
-                        Urgent
-                      </option>
-                    </select>
-                    <span className="text-xs">
-                      {new Date(task.date).toLocaleString("en-US", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                        hour: "numeric",
-                        minute: "numeric"
-                      })}
-                    </span>
+                    />
                   </div>
-                  <input
-                    type="text"
-                    placeholder="Edit task..."
-                    className="input input-sm mt-1 text-base mb-1 w-full"
-                    value={editTask.text}
-                    onChange={(e) =>
-                      setEditTask({
-                        ...editTask,
-                        text: e.target.value,
-                        updateStatus: task.status,
-                      })
-                    }
-                  />
+                ) : (
+                  <>
+                    <div className="flex gap-x-3 items-center">
+                      <div
+                        className={`badge ${
+                          task.priority === "Low" ? "badge-info" : task.priority === "Normal" ? "badge-success" : task.priority === "High" ? "badge-warning" : task.priority === "Urgent" ? "badge-error" : "badge-neutral"}`}
+                      >
+                        {task.priority}
+                      </div>
+                      <span className="text-xs">
+                        {new Date(task.date).toLocaleString("en-US", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                          hour: "numeric",
+                          minute: "numeric"
+                        })}
+                      </span>
+                    </div>
+                    <div className="pt-2 pb-1.5 text-base">{task.text}</div>
+                  </>
+                )}
+              </div>
+            </div>
+            {field === "status" && value === "Completed" ? (
+              <>
+                <div className="flex gap-x-1">
+                  <button onClick={() => handleTaskCompleteUndo(task, task.id)} className="btn btn-square btn-ghost">
+                    <ImUndo2 size={20} />
+                  </button>
+                  {editTask.id === task.id ? (
+                  <button onClick={() => handleTaskUpdate(editTask.id)} className="btn btn-square btn-ghost">
+                    <span>Save</span>
+                  </button>
+                )
+                : (
+                  <button onClick={() => handleShowTaskEdit(task, task.id)} className="btn btn-square btn-ghost">
+                    <span><EditIcon /></span>
+                  </button>
+                )}
+                  <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
+                  <IoArchiveSharp size={20} />
+                  </button>
+                  <button onClick={() => handleDeleteModal(task, task.id)} className="btn btn-square btn-ghost">
+                    <DeleteIcon />
+                  </button>
                 </div>
-              ) : (
-                <>
+              </>
+            )
+          :
+          (
+            <>
+              <div className="flex gap-x-1">
+                {editTask.id === task.id ? (
+                  <button onClick={() => handleTaskUpdate(editTask.id)} className="btn btn-square btn-ghost">
+                    <span>Save</span>
+                  </button>
+                )
+                : (
+                  <button onClick={() => handleShowTaskEdit(task, task.id)} className="btn btn-square btn-ghost">
+                    <span><EditIcon /></span>
+                  </button>
+                )}
+                <button onClick={() => handleTaskComplete(task, task.id)} className="btn btn-square btn-ghost">
+                  <CheckmarkIcon />
+                </button>
+                <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
+                <IoArchiveSharp size={20} />
+                </button>
+                <button onClick={() => handleDeleteModal(task, task.id)}
+                  className="btn btn-square btn-ghost">
+                  <DeleteIcon />
+                </button>
+              </div>
+            </>
+          )}
+          </li>
+
+          {/* DELETE MODAL */}
+          <dialog id="delete-modal" className="modal modal-bottom sm:modal-middle" ref={(el) => (deleteModalRefs.current[task.id] = el)}>
+            <div className="modal-box lg:min-w-[50vw]">
+              <h3 className="font-bold text-lg tracking-wider">Are you sure you want to delete this task?</h3>
+              <form method="dialog">
+                <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+              </form>
+              <div className="divider my-0"></div>
+              <li className="bg-base-200 px-2 py-4 rounded-lg">
+                <div className="flex flex-col">
                   <div className="flex gap-x-3 items-center">
                     <div
                       className={`badge ${
@@ -159,65 +348,85 @@ const Tasks = ({ field, value }) => {
                     </span>
                   </div>
                   <div className="pt-2 pb-1.5 text-base">{task.text}</div>
-                </>
-              )}
-            </div>
-          </div>
-          {field === "status" && value === "Completed" ? (
-            <>
-              <div className="flex gap-x-1">
-                <button onClick={() => handleTaskCompleteUndo(task, task.id)} className="btn btn-square btn-ghost">
-                  <ImUndo2 size={20} />
-                </button>
-                {editTask.id === task.id ? (
-                <button onClick={() => handleTaskUpdate(editTask.id)} className="btn btn-square btn-ghost">
-                  <span>Save</span>
-                </button>
-              )
-              : (
-                <button onClick={() => handleShowTaskEdit(task, task.id)} className="btn btn-square btn-ghost">
-                  <span><EditIcon /></span>
-                </button>
-              )}
-                <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
-                <IoArchiveSharp size={20} />
-                </button>
-                <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
-                  <DeleteIcon />
-                </button>
+                </div>
+              </li>
+              <div className="divider my-0"></div>
+              <div role="alert" className="alert alert-error alert-outline my-2">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span><b>Warning:</b> By clicking delete, your task will be permanently deleted and <u>cannot</u> be recovered.</span>
               </div>
-            </>
-          )
-        :
-        (
-          <>
-            <div className="flex gap-x-1">
-              {editTask.id === task.id ? (
-                <button onClick={() => handleTaskUpdate(editTask.id)} className="btn btn-square btn-ghost">
-                  <span>Save</span>
-                </button>
-              )
-              : (
-                <button onClick={() => handleShowTaskEdit(task, task.id)} className="btn btn-square btn-ghost">
-                  <span><EditIcon /></span>
-                </button>
-              )}
-              <button onClick={() => handleTaskComplete(task, task.id)} className="btn btn-square btn-ghost">
-                <CheckmarkIcon />
-              </button>
-              <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
-              <IoArchiveSharp size={20} />
-              </button>
-              <button onClick={() => handleTaskDelete(task.id)} className="btn btn-square btn-ghost">
-                <DeleteIcon />
-              </button>
+              <p className="mb-2">If you would like to instead archive your task, please click the Archive button. Otherwise, you can click anywhere outside of this modal, the X in the top righthand corner, or click Cancel.</p>
+              <div className="flex justify-between">
+                <div className="flex gap-x-3">
+                  <button onClick={() => handleShowDeleteConfirmationModal(task.id)} className='btn btn-error'>Delete</button>
+                  <button onClick={() => handleTaskArchive(task, task.id)} class="btn btn-info">Archive</button>
+                </div>
+                <form method="dialog">
+                  <button className="btn btn-outline btn-warning">Cancel</button>
+                </form>
+              </div>
             </div>
-          </>
-        )}
-        </li>
+            <form method="dialog" className="modal-backdrop">
+              <button>close</button>
+            </form>
+          </dialog>
+
+          {/* DELETE CONFIRMATION MODAL */}
+          <dialog id="delete-confirmation-modal" className="modal" ref={(el) => (deleteConfirmationModalRefs.current[task.id] = el)}>
+            <div className="modal-box border-error/50 border-4">
+              <form method="dialog">
+                <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+              </form>
+              <h3 className="font-bold text-lg tracking-wider">Permanently delete task?</h3>
+              <div className="divider my-0"></div>
+              <p className="py-4">Deleting a task is <u>irreversible</u> and <b>cannot be undone</b>. Are you sure you want to proceed?</p>
+              <div className="flex justify-between">
+                {!loading ? 
+                  <button onClick={() => handleTaskDelete(task.id)} className='btn btn-error'>Yes, Confirm</button>
+                  :
+                  <button className="btn btn-error">
+                    <span className="loading loading-spinner"></span>
+                    Loading...
+                  </button>
+                }
+                <form method="dialog">
+                  <button className="btn btn-outline btn-warning">No, Go Back</button>
+                </form>
+              </div>
+            </div>
+          </dialog>
+        </>
       ))}
     </>
   );
 }
 
 export default Tasks
+
+
+// taskToDelete.id === task.id && 
+// <dialog className="modal">
+//   <div className="modal-box">
+//     <h3 className="font-bold text-lg">Hello!</h3>
+//     <p className="py-4">Press ESC key or click outside to close</p>
+//   </div>
+//   <form method="dialog" className="modal-backdrop">
+//     <button>close</button>
+//   </form>
+// </dialog>
+
+
+// // Delete button
+// <button className="btn" 
+//   onClick={() => {
+//     setShowDeleteModal(true)
+//     setTaskToDelete(task)
+//   }}
+// >
+//   open modal
+// </button>
+
+// {showDeleteModal && taskToDelete.id === task.id &&
+// }

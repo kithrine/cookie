@@ -4,15 +4,16 @@ import { addTask } from '../../redux/taskSlice'
 
 const AddTaskForm = () => {
   const dispatch = useDispatch() 
-
-  const [ taskCreateForm, setTaskCreateForm ] = useState({
+  const defaultTask = {
     title: "",
     text: "",
     priority: "Normal",
     status: "Active",
     date: new Date(),
     pinned: false
-  })
+  }
+
+  const [ taskCreateForm, setTaskCreateForm ] = useState(defaultTask)
 
   // useEffect(() => {
   //   console.log("taskCreateForm", taskCreateForm)
@@ -23,7 +24,7 @@ const AddTaskForm = () => {
     // Add to todo list
     dispatch(addTask(taskCreateForm))
     // Clear out form
-    setTaskCreateForm({ text: "", priority: "Normal"})
+    setTaskCreateForm(defaultTask)
   }
 
   return (

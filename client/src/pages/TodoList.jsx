@@ -70,7 +70,6 @@ const TodoList = () => {
         <div className="tab-content bg-base-100 border-base-300 p-6">
 
           <AddTaskForm />
-
           <ActiveTasks />
           
         </div>
