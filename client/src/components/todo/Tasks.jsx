@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
-import { deleteTask, sortTasksByDate, updateTask } from '../../redux/taskSlice';
+import { deleteTask, sortTasksByPinnedAndDate, updateTask } from '../../redux/taskSlice';
 import { toast } from "react-hot-toast"
 import { ImUndo2 } from "react-icons/im";
 import { IoArchiveSharp } from "react-icons/io5";
 import EditIcon from '../icons/EditIcon';
 import CheckmarkIcon from '../icons/CheckmarkIcon';
 import DeleteIcon from '../icons/DeleteIcon';
+import TaskEditButton from './buttons/TaskEditButton';
+import TaskActionsButton from './buttons/TaskActionsButton';
 
 const Tasks = ({ field, value }) => {
   const { tasks, task, loading, success, error, status, message } = useSelector((state) => {
@@ -26,6 +28,7 @@ const Tasks = ({ field, value }) => {
   const [ showDeleteModal, setShowDeleteModal ] = useState(false)
   const [ taskToDelete, setTaskToDelete ] = useState({})
 
+
   const dispatch = useDispatch()
 
   const deleteModalRefs = useRef(new Map())
@@ -34,8 +37,18 @@ const Tasks = ({ field, value }) => {
   const toastRef = useRef("")
 
   useEffect(() => {
-    dispatch(sortTasksByDate())
+    dispatch(sortTasksByPinnedAndDate())
   }, [tasks])
+
+  const toastStyles = {
+    style: {
+      borderRadius: '10px',
+      background: '#120c12',
+      color: '#fff',
+    },
+    duration: 3000,
+    className: "font-rubik"
+  }
 
   // useEffect(() => {
   //   dispatch(getManyTasks({ field, value }))
@@ -63,15 +76,7 @@ const Tasks = ({ field, value }) => {
          success: <b>Task updated successfully!</b>,
          error: <b>Failed to update task.</b>,
        },
-       {
-        style: {
-          borderRadius: '10px',
-          background: '#120c12',
-          color: '#fff',
-        },
-        duration: 3000,
-        className: "font-rubik"
-       }
+       toastStyles
     );
 
     // Update local state
@@ -93,15 +98,7 @@ const Tasks = ({ field, value }) => {
           success: <b>Task completed successfully!</b>,
           error: <b>Failed to complete task.</b>,
         },
-        {
-        style: {
-          borderRadius: '10px',
-          background: '#120c12',
-          color: '#fff',
-        },
-        duration: 3000,
-        className: "font-rubik"
-        }
+        toastStyles
     );
   }
 
@@ -119,15 +116,7 @@ const Tasks = ({ field, value }) => {
           success: <b>Task undo successful!</b>,
           error: <b>Failed to undo task.</b>,
         },
-        {
-        style: {
-          borderRadius: '10px',
-          background: '#120c12',
-          color: '#fff',
-        },
-        duration: 3000,
-        className: "font-rubik"
-        }
+        toastStyles
     );
   }
 
@@ -145,15 +134,25 @@ const Tasks = ({ field, value }) => {
           success: <b>Task completed successfully!</b>,
           error: <b>Failed to complete task.</b>,
         },
+        toastStyles
+    );
+  }
+
+  const handleTaskPin = (task, id) => {
+    // // Dispatch task update with pinned being set to true
+    // dispatch(updateTask({ id, editTask: { ...task, date: new Date(), pinned: true }}))
+
+    // Dispatch task update and set pinned to true with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(updateTask({ id, editTask: { ...task, date: new Date(), pinned: true }}))
+      },
         {
-        style: {
-          borderRadius: '10px',
-          background: '#120c12',
-          color: '#fff',
+          loading: 'Pinning task...',
+          success: <b>Task pinned successfully!</b>,
+          error: <b>Failed to pin task.</b>,
         },
-        duration: 3000,
-        className: "font-rubik"
-        }
+        toastStyles
     );
   }
 
@@ -341,22 +340,17 @@ const Tasks = ({ field, value }) => {
                 )}
               </div>
             </div>
-            {field === "status" && value === "Completed" ? (
+            {/* COMPLETED TASKS BUTTONS */}
+            {field === "status" && value === "Completed" ? 
+            (
               <>
                 <div className="flex gap-x-1">
                   <button onClick={() => handleTaskCompleteUndo(task, task.id)} className="btn btn-square btn-ghost">
                     <ImUndo2 size={20} />
                   </button>
-                  {editTask.id === task.id ? (
-                  <button onClick={() => handleTaskUpdate(editTask.id)} className="btn btn-square btn-ghost">
-                    <span>Save</span>
-                  </button>
-                )
-                : (
-                  <button onClick={() => handleShowTaskEdit(task, task.id)} className="btn btn-square btn-ghost">
-                    <span><EditIcon /></span>
-                  </button>
-                )}
+
+                  <TaskEditButton task={task} editTask={editTask} handleTaskUpdate={handleTaskUpdate} handleShowTaskEdit={handleShowTaskEdit} />
+
                   <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
                   <IoArchiveSharp size={20} />
                   </button>
@@ -366,33 +360,29 @@ const Tasks = ({ field, value }) => {
                 </div>
               </>
             )
-          :
-          (
-            <>
-              <div className="flex gap-x-1">
-                {editTask.id === task.id ? (
-                  <button onClick={() => handleTaskUpdate(editTask.id)} className="btn btn-square btn-ghost">
-                    <span>Save</span>
+            :
+              // ACTIVE TASKS BUTTONS
+            (
+              <>
+                <div className="flex gap-x-1">
+
+                  <TaskEditButton task={task} editTask={editTask} handleTaskUpdate={handleTaskUpdate} handleShowTaskEdit={handleShowTaskEdit} />
+
+                  <button onClick={() => handleTaskComplete(task, task.id)} className="btn btn-square btn-ghost">
+                    <CheckmarkIcon />
                   </button>
-                )
-                : (
-                  <button onClick={() => handleShowTaskEdit(task, task.id)} className="btn btn-square btn-ghost">
-                    <span><EditIcon /></span>
+                  <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
+                  <IoArchiveSharp size={20} />
                   </button>
-                )}
-                <button onClick={() => handleTaskComplete(task, task.id)} className="btn btn-square btn-ghost">
-                  <CheckmarkIcon />
-                </button>
-                <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
-                <IoArchiveSharp size={20} />
-                </button>
-                <button onClick={() => handleDeleteModal(task, task.id)}
+                  <button onClick={() => handleDeleteModal(task, task.id)}
                   className="btn btn-square btn-ghost">
-                  <DeleteIcon />
-                </button>
-              </div>
-            </>
-          )}
+                    <DeleteIcon />
+                  </button>
+
+                  <TaskActionsButton task={task} handleTaskPin={handleTaskPin} handleTaskArchive={handleTaskArchive} />
+                </div>
+              </>
+            )}
           </li>
 
           {/* DELETE MODAL */}
