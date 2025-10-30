@@ -25,7 +25,6 @@ const Tasks = ({ field, value }) => {
   })
   const [ showDeleteModal, setShowDeleteModal ] = useState(false)
   const [ taskToDelete, setTaskToDelete ] = useState({})
-  // console.log("tasks", tasks)
 
   const dispatch = useDispatch()
 
@@ -35,7 +34,6 @@ const Tasks = ({ field, value }) => {
   const toastRef = useRef("")
 
   useEffect(() => {
-    // setEditTask(task)
     dispatch(sortTasksByDate())
   }, [tasks])
 
@@ -45,62 +43,138 @@ const Tasks = ({ field, value }) => {
   // }, [])
 
   const handleShowTaskEdit = (task, id) => {
-    console.log("handleShowTaskEdit task id", task, id)
     // Start editing
     setIsEditing(true)
     setEditTask({ ...task })
   }
 
   const handleTaskUpdate = (id) => {
-    // Save
-    // Dispatch save slice/service
-    dispatch(updateTask({ id, editTask: { ...editTask, date: new Date() }}))
+    // // Save
+    // // Dispatch save slice/service
+    // dispatch(updateTask({ id, editTask: { ...editTask, date: new Date() }}))
+
+    // Dispatch task update with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(updateTask({ id, editTask: { ...editTask, date: new Date() }}))
+      },
+       {
+         loading: 'Updating task...',
+         success: <b>Task updated successfully!</b>,
+         error: <b>Failed to update task.</b>,
+       },
+       {
+        style: {
+          borderRadius: '10px',
+          background: '#120c12',
+          color: '#fff',
+        },
+        duration: 3000,
+        className: "font-rubik"
+       }
+    );
+
     // Update local state
     setIsEditing(false)
     setEditTask({ id: "" })
   }
 
   const handleTaskComplete = (task, id) => {
-    // Dispatch task update with just the status updated to "Completed"
-    dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Completed" }}))
+    // // Dispatch task update with just the status updated to "Completed"
+    // dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Completed" }}))
+
+    // Dispatch task update and change just the status to "Completed" with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Completed" }}))
+      },
+        {
+          loading: 'Completing task...',
+          success: <b>Task completed successfully!</b>,
+          error: <b>Failed to complete task.</b>,
+        },
+        {
+        style: {
+          borderRadius: '10px',
+          background: '#120c12',
+          color: '#fff',
+        },
+        duration: 3000,
+        className: "font-rubik"
+        }
+    );
   }
 
   const handleTaskCompleteUndo = (task, id) => {
-    // Dispatch task update with just the status updated to "Active"
-    dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Active" }}))
+    // // Dispatch task update with just the status updated to "Active"
+    // dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Active" }}))
+
+    // Dispatch task update and change just the status to "Active" with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Active" }}))
+      },
+        {
+          loading: 'Undo completing task...',
+          success: <b>Task undo successful!</b>,
+          error: <b>Failed to undo task.</b>,
+        },
+        {
+        style: {
+          borderRadius: '10px',
+          background: '#120c12',
+          color: '#fff',
+        },
+        duration: 3000,
+        className: "font-rubik"
+        }
+    );
   }
 
   const handleTaskArchive = (task, id) => {
-    // Dispatch task update with just the status updated to "Archived"
-    dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Archived" }}))
+    // // Dispatch task update with just the status updated to "Archived"
+    // dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Archived" }}))
+
+    // Dispatch task update and change just the status to "Archived" with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Archived" }}))
+      },
+        {
+          loading: 'Completing task...',
+          success: <b>Task completed successfully!</b>,
+          error: <b>Failed to complete task.</b>,
+        },
+        {
+        style: {
+          borderRadius: '10px',
+          background: '#120c12',
+          color: '#fff',
+        },
+        duration: 3000,
+        className: "font-rubik"
+        }
+    );
   }
 
   const handleDeleteModal = (task, id) => {
-    console.log("handleDeleteModal", task, id)
-    // if (task.id === id) {
-    
+      // console.log("handleDeleteModal", task, id)
       setTaskToDelete(task)
-      // document.getElementById('delete-modal').showModal()
       deleteModalRefs.current[task.id].showModal()
-      // // setTaskToDelete(id)
-      // console.log("del modal firing", id)
-      // setShowDeleteModal(true)
-      console.log("task in delete onClick taskToDelete", taskToDelete)
-    // }
   }
 
   const handleShowDeleteConfirmationModal = (id) => {
-    console.log("handleShowDeleteConfirmationModal", id)
+    // console.log("handleShowDeleteConfirmationModal", id)
     deleteConfirmationModalRefs.current[id].showModal()
   }
 
   useEffect(() => {
-      console.log("status:", status, "toastRef.current", toastRef.current, status == toastRef.current)
-    if (status == toastRef.current) {
-      return
-    }
-    toastRef.current = status
-    toast(message)
+    //   console.log("status:", status, "toastRef.current", toastRef.current, status == toastRef.current)
+    // if (status == toastRef.current) {
+    //   return
+    // }
+    // toastRef.current = status
+    // toast(message)
 
   //   if (status != toastRef.current) {
   //     console.log("inside the if status != toastRef.current", status != toastRef.current)
@@ -138,7 +212,8 @@ const Tasks = ({ field, value }) => {
   
 
   const handleTaskDelete = (id) => {
-    console.log("handleTaskDelete id", id)
+    // console.log("handleTaskDelete id", id)
+
     // Handle toasts based on the current state after dispatching deleteTask
     dispatch(deleteTask(id))
 
@@ -404,29 +479,3 @@ const Tasks = ({ field, value }) => {
 }
 
 export default Tasks
-
-
-// taskToDelete.id === task.id && 
-// <dialog className="modal">
-//   <div className="modal-box">
-//     <h3 className="font-bold text-lg">Hello!</h3>
-//     <p className="py-4">Press ESC key or click outside to close</p>
-//   </div>
-//   <form method="dialog" className="modal-backdrop">
-//     <button>close</button>
-//   </form>
-// </dialog>
-
-
-// // Delete button
-// <button className="btn" 
-//   onClick={() => {
-//     setShowDeleteModal(true)
-//     setTaskToDelete(task)
-//   }}
-// >
-//   open modal
-// </button>
-
-// {showDeleteModal && taskToDelete.id === task.id &&
-// }

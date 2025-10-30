@@ -13,15 +13,9 @@ import NormalTasks from '../components/todo/NormalTasks'
 import LowTasks from '../components/todo/LowTasks'
 
 const TodoList = () => {
-  // const [ tasks, setTasks ] = useState(JSON.parse(localStorage.getItem("tasks")) || [])
   const [ notes, setNotes ] = useState(JSON.parse(localStorage.getItem("notes")) || [])
   const { tasks } = useSelector((state) => state.tasks)
   const dispatch = useDispatch()
-
-  // Order the tasks so that the newest ones appear at the top
-  // let reversedTasks = tasks.toReversed()
-
-  // let completedTasks = reversedTasks.filter(task => task.status === "Completed")
 
   useEffect(() => {
     console.log("tasks", tasks)
@@ -54,8 +48,6 @@ const TodoList = () => {
   const handleLowTaskList = () => {
     dispatch(getManyTasks({ field: "priority", value: "Low" }))
   }
-
-  // const badgeColors = task.priority === "Low" ? "badge-info" : task.priority === "Normal" ? "badge-success" : task.priority === "High" ? "badge-warning" : task.priority === "Urgent" ? "badge-error" : "badge-neutral"
 
   return (
     <>
