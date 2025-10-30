@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useDispatch } from "react-redux"
 import { addTask } from '../../redux/taskSlice'
+import toast from 'react-hot-toast'
 
 const AddTaskForm = () => {
   const dispatch = useDispatch() 
@@ -20,9 +21,30 @@ const AddTaskForm = () => {
   // }, [taskCreateForm])
 
   const handleTaskAdd = () => {
-    console.log("handleTaskAdd taskCreateForm", taskCreateForm)
-    // Add to todo list
-    dispatch(addTask(taskCreateForm))
+    // // Add to todo list
+    // dispatch(addTask(taskCreateForm))
+
+    // Dispatch task create with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(addTask(taskCreateForm))
+      },
+       {
+         loading: 'Adding task...',
+         success: <b>Task added successfully!</b>,
+         error: <b>Failed to add task.</b>,
+       },
+       {
+        style: {
+          borderRadius: '10px',
+          background: '#120c12',
+          color: '#fff',
+        },
+        duration: 3000,
+        className: "font-rubik"
+       }
+    );
+
     // Clear out form
     setTaskCreateForm(defaultTask)
   }
