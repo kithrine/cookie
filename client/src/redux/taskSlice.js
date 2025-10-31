@@ -53,8 +53,16 @@ export const taskSlice = createSlice({
   name: "tasks",
   initialState,
   reducers: {
-    sortTasksByDate: (state) => {
-      state.tasks.sort((a, b) => new Date(b.date) - new Date(a.date));
+    sortTasksByPinnedAndDate: (state) => {
+      state.tasks.sort((a, b) => {
+        if (b.pinned && !a.pinned) {
+          return 1; // b is pinned and a is not, so b comes first
+        } else if (!b.pinned && a.pinned) {
+          return -1; // a is pinned and b is not, so a comes first
+        } else {
+          return new Date(b.date) - new Date(a.date); // otherwise sort by date
+        }
+      });
     },
   },
   extraReducers: (builder) => {
@@ -149,6 +157,6 @@ export const taskSlice = createSlice({
   }
 })
 
-export const { sortTasksByDate } = taskSlice.actions
+export const { sortTasksByPinnedAndDate } = taskSlice.actions
 
 export default taskSlice.reducer

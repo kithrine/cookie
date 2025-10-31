@@ -11,7 +11,7 @@ function App() {
     <Toaster />
       <div data-theme="coffee" className="min-h-screen font-rubik coffee-bg-autumn">
         <Navbar />
-        <div className="px-5 py-6 md:px-14 md:py-8 lg:px-28 lg:py-12">
+        <div className="px-5 py-6 md:px-14 md:py-8 lg:px-36 lg:py-12 xl:px-46">
           <div className="text-center pb-4 animate__animated animate__fadeInUp animate__slow">
             <div className="text-6xl font-titan leading-12">Cookie</div>
             <p className="font-delicious-handrawn text-2xl pl-2">To Do & Notes</p>
