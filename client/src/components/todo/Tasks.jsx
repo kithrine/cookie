@@ -4,6 +4,7 @@ import { deleteTask, sortTasksByPinnedAndDate, updateTask } from '../../redux/ta
 import { toast } from "react-hot-toast"
 import { ImUndo2 } from "react-icons/im";
 import { IoArchiveSharp } from "react-icons/io5";
+import { RiPushpinFill } from "react-icons/ri";
 import EditIcon from '../icons/EditIcon';
 import CheckmarkIcon from '../icons/CheckmarkIcon';
 import DeleteIcon from '../icons/DeleteIcon';
@@ -14,7 +15,7 @@ const Tasks = ({ field, value }) => {
   const { tasks, task, loading, success, error, status, message } = useSelector((state) => {
     // console.log("state.tasks", state.tasks)
     return state.tasks
-})
+  })
   const [ isEditing, setIsEditing ] = useState(false)
   const [ editTask, setEditTask ] = useState({
     id: "",
@@ -27,19 +28,19 @@ const Tasks = ({ field, value }) => {
   })
   const [ showDeleteModal, setShowDeleteModal ] = useState(false)
   const [ taskToDelete, setTaskToDelete ] = useState({})
-
-
+  
   const dispatch = useDispatch()
-
+  
   const deleteModalRefs = useRef(new Map())
   const deleteConfirmationModalRefs = useRef(new Map())
-
+  
   const toastRef = useRef("")
-
+  
   useEffect(() => {
     dispatch(sortTasksByPinnedAndDate())
   }, [tasks])
-
+  
+  const hasPinnedTasks = tasks.some(task => task.pinned)
   const toastStyles = {
     style: {
       borderRadius: '10px',
@@ -156,6 +157,24 @@ const Tasks = ({ field, value }) => {
     );
   }
 
+  const handleTaskUnpin = (task, id) => {
+    // // Dispatch task update with pinned being set to false
+    // dispatch(updateTask({ id, editTask: { ...task, date: new Date(), pinned: false }}))
+
+    // Dispatch task update and set pinned to false with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(updateTask({ id, editTask: { ...task, date: new Date(), pinned: false }}))
+      },
+        {
+          loading: 'Unpinning task...',
+          success: <b>Task unpinned successfully!</b>,
+          error: <b>Failed to unpin task.</b>,
+        },
+        toastStyles
+    );
+  }
+
   const handleDeleteModal = (task, id) => {
       // console.log("handleDeleteModal", task, id)
       setTaskToDelete(task)
@@ -252,14 +271,24 @@ const Tasks = ({ field, value }) => {
 
   return (
     <>
+      <div className={`pt-6.5 ${hasPinnedTasks && "bg-base-300/50" }`}></div>
       {tasks.filter(task => task[field] === value).map((task, index) => (
         <>
-          <li key={task.id} className="list-row pb-1">
+          <li key={task.id} className={`list-row pb-1 ${task.pinned === true && "bg-base-300/50"} ${hasPinnedTasks && "rounded-none"}`}>
             <div
               id="task-id"
-              className="text-4xl font-thin opacity-30 tabular-nums"
+              className="text-4xl font-thin tabular-nums relative inline-flex"
             >
-              {index + 1}
+              <span className="opacity-30">{index + 1}</span>
+              {task.pinned === true && 
+                (
+                  <div class="absolute inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-accent bg-accent-content rounded-full -top-2.5 -end-3.5 opactity-50">
+                    <div className="tooltip tooltip-top tooltip-accent" data-tip="Pinned">
+                    <RiPushpinFill size={15} />
+                  </div> 
+                  </div>
+                )
+              }
             </div>
             <div className="list-col-grow">
               <div>
@@ -379,7 +408,7 @@ const Tasks = ({ field, value }) => {
                     <DeleteIcon />
                   </button>
 
-                  <TaskActionsButton task={task} handleTaskPin={handleTaskPin} handleTaskArchive={handleTaskArchive} />
+                  <TaskActionsButton task={task} handleTaskPin={handleTaskPin} handleTaskUnpin={handleTaskUnpin} handleTaskArchive={handleTaskArchive} />
                 </div>
               </>
             )}
