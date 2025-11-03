@@ -137,6 +137,7 @@ const Tasks = ({ field, value }) => {
         },
         toastStyles
     );
+    deleteModalRefs.current[id].close()
   }
 
   const handleTaskPin = (task, id) => {
@@ -266,7 +267,7 @@ const Tasks = ({ field, value }) => {
       <div className={`pt-6.5 ${hasPinnedTasks && "bg-base-300/40" }`}></div>
       {tasks.filter(task => task[field] === value).map((task, index) => (
         <>
-          <li key={task.id} className={`list-row pb-1 ${task.pinned === true && "bg-base-300/40"} ${hasPinnedTasks && "rounded-none"}`}>
+          <li key={task.id} className={`list-row pb-1 px-7 ${task.pinned === true && "bg-base-300/40"} ${hasPinnedTasks && "rounded-none"}`}>
             <div
               id="task-id"
               className="text-4xl font-thin tabular-nums relative inline-flex"
@@ -363,7 +364,7 @@ const Tasks = ({ field, value }) => {
             </div>
 
             {/* BUTTONS */}
-            <div className="flex gap-x-1 pr-2">
+            <div className="flex gap-x-1">
 
               <TaskEditButton task={task} editTask={editTask} handleTaskUpdate={handleTaskUpdate} handleShowTaskEdit={handleShowTaskEdit} />
               
