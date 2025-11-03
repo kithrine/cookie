@@ -3,6 +3,7 @@ import express from "express"
 import cors from "cors"
 import mongoose from "mongoose"
 import taskIndex from "./tasks/taskIndex.js"
+import noteIndex from "./notes/noteIndex.js"
 
 console.log(process.env.MONGODB_URL)
 
@@ -23,6 +24,7 @@ app.get('/', (req, res) => {
 // })
 
 app.use("/tasks", taskIndex)
+app.use("/notes", noteIndex)
 
 try {
   const mongoURL = process.env.MONGODB_URL || ""
