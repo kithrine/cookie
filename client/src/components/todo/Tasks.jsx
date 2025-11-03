@@ -2,14 +2,14 @@ import { useState, useEffect, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteTask, sortTasksByPinnedAndDate, updateTask } from '../../redux/taskSlice';
 import { toast } from "react-hot-toast"
-import { ImUndo2 } from "react-icons/im";
-import { IoArchiveSharp } from "react-icons/io5";
 import { RiPushpinFill } from "react-icons/ri";
-import EditIcon from '../icons/EditIcon';
-import CheckmarkIcon from '../icons/CheckmarkIcon';
 import DeleteIcon from '../icons/DeleteIcon';
 import TaskEditButton from './buttons/TaskEditButton';
 import TaskActionsButton from './buttons/TaskActionsButton';
+import TaskCompleteUndoButton from './buttons/TaskCompleteUndoButton';
+import TaskCompleteButton from './buttons/TaskCompleteButton';
+import TaskArchiveButton from './buttons/TaskArchiveButton';
+import TaskDeleteButton from './buttons/TaskDeleteButton';
 
 const Tasks = ({ field, value }) => {
   const { tasks, task, loading, success, error, status, message } = useSelector((state) => {
@@ -131,12 +131,13 @@ const Tasks = ({ field, value }) => {
         await dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Archived" }}))
       },
         {
-          loading: 'Completing task...',
-          success: <b>Task completed successfully!</b>,
-          error: <b>Failed to complete task.</b>,
+          loading: 'Archiving task...',
+          success: <b>Task archived successfully!</b>,
+          error: <b>Failed to archive task.</b>,
         },
         toastStyles
     );
+    deleteModalRefs.current[id].close()
   }
 
   const handleTaskPin = (task, id) => {
@@ -233,7 +234,7 @@ const Tasks = ({ field, value }) => {
     // console.log("handleTaskDelete id", id)
 
     // Handle toasts based on the current state after dispatching deleteTask
-    dispatch(deleteTask(id))
+    // dispatch(deleteTask(id))
 
     // if (loading) {
     //   toast("Deleting task...");
@@ -244,25 +245,17 @@ const Tasks = ({ field, value }) => {
     // }
 
     // Dispatch task delete with toast promise
-    // toast.promise(
-    //   async () => {
-    //     await dispatch(deleteTask(id));
-    //   },
-    //    {
-    //      loading: 'Deleting task...',
-    //      success: <b>Task deleted successfully!</b>,
-    //      error: <b>Failed to delete task.</b>,
-    //    },
-    //    {
-    //     style: {
-    //       borderRadius: '10px',
-    //       background: '#120c12',
-    //       color: '#fff',
-    //     },
-    //     duration: 4000,
-    //     className: "font-rubik"
-    //    }
-    // );
+    toast.promise(
+      async () => {
+        await dispatch(deleteTask(id));
+      },
+       {
+         loading: 'Deleting task...',
+         success: <b>Task deleted successfully!</b>,
+         error: <b>Failed to delete task.</b>,
+       },
+       toastStyles
+    );
 
     deleteModalRefs.current[id].close()
     deleteConfirmationModalRefs.current[id].close()
@@ -271,10 +264,10 @@ const Tasks = ({ field, value }) => {
 
   return (
     <>
-      <div className={`pt-6.5 ${hasPinnedTasks && "bg-base-300/50" }`}></div>
+      <div className={`pt-6.5 ${hasPinnedTasks && "bg-base-300/40" }`}></div>
       {tasks.filter(task => task[field] === value).map((task, index) => (
         <>
-          <li key={task.id} className={`list-row pb-1 ${task.pinned === true && "bg-base-300/50"} ${hasPinnedTasks && "rounded-none"}`}>
+          <li key={task.id} className={`list-row pb-1 px-7 ${task.pinned === true && "bg-base-300/40"} ${hasPinnedTasks && "rounded-none"}`}>
             <div
               id="task-id"
               className="text-4xl font-thin tabular-nums relative inline-flex"
@@ -369,49 +362,26 @@ const Tasks = ({ field, value }) => {
                 )}
               </div>
             </div>
-            {/* COMPLETED TASKS BUTTONS */}
-            {field === "status" && value === "Completed" ? 
-            (
-              <>
-                <div className="flex gap-x-1">
-                  <button onClick={() => handleTaskCompleteUndo(task, task.id)} className="btn btn-square btn-ghost">
-                    <ImUndo2 size={20} />
-                  </button>
 
-                  <TaskEditButton task={task} editTask={editTask} handleTaskUpdate={handleTaskUpdate} handleShowTaskEdit={handleShowTaskEdit} />
+            {/* BUTTONS */}
+            <div className="flex gap-x-1">
 
-                  <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
-                  <IoArchiveSharp size={20} />
-                  </button>
-                  <button onClick={() => handleDeleteModal(task, task.id)} className="btn btn-square btn-ghost">
-                    <DeleteIcon />
-                  </button>
-                </div>
-              </>
-            )
-            :
-              // ACTIVE TASKS BUTTONS
-            (
-              <>
-                <div className="flex gap-x-1">
+              <TaskEditButton task={task} editTask={editTask} handleTaskUpdate={handleTaskUpdate} handleShowTaskEdit={handleShowTaskEdit} />
+              
+              {field === "status" && value === "Active" &&
+                (
+                  <TaskCompleteButton task={task} handleTaskComplete={handleTaskComplete} />
+                )
+              }
 
-                  <TaskEditButton task={task} editTask={editTask} handleTaskUpdate={handleTaskUpdate} handleShowTaskEdit={handleShowTaskEdit} />
+              {/* <TaskArchiveButton task={task} handleTaskArchive={handleTaskArchive} /> */}
 
-                  <button onClick={() => handleTaskComplete(task, task.id)} className="btn btn-square btn-ghost">
-                    <CheckmarkIcon />
-                  </button>
-                  <button onClick={() => handleTaskArchive(task, task.id)} className="btn btn-square btn-ghost">
-                  <IoArchiveSharp size={20} />
-                  </button>
-                  <button onClick={() => handleDeleteModal(task, task.id)}
-                  className="btn btn-square btn-ghost">
-                    <DeleteIcon />
-                  </button>
+              <TaskDeleteButton task={task} handleDeleteModal={handleDeleteModal} />
 
-                  <TaskActionsButton task={task} handleTaskPin={handleTaskPin} handleTaskUnpin={handleTaskUnpin} handleTaskArchive={handleTaskArchive} />
-                </div>
-              </>
-            )}
+              <TaskActionsButton task={task} handleTaskPin={handleTaskPin} handleTaskUnpin={handleTaskUnpin} handleTaskArchive={handleTaskArchive}
+              handleTaskCompleteUndo={handleTaskCompleteUndo} />
+
+            </div>
           </li>
 
           {/* DELETE MODAL */}
