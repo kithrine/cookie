@@ -3,8 +3,8 @@ import { Schema } from "mongoose";
 const noteSchema = new Schema({
   title: String,
   text: String,
-  status: String,
   category: String,
+  status: String,
   date: { type: Date, default: Date.now },
   pinned: Boolean
 })

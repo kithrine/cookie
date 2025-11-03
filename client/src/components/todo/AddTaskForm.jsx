@@ -49,6 +49,10 @@ const AddTaskForm = () => {
     setTaskCreateForm(defaultTask)
   }
 
+  const handleCancelTask = () => {
+    setTaskCreateForm(defaultTask)
+  }
+
   return (
     <>
       <fieldset className="fieldset">
@@ -64,8 +68,8 @@ const AddTaskForm = () => {
                   <option id="priority-urgent" value="Urgent" className="bg-error text-neutral hover:text-neutral-content">Urgent</option>
                 </select>
               </label>
-              <button onClick={handleTaskAdd} id="add-task-button" className="btn btn-outline">Add Task</button>
-              <button id="cancel-task-text" className="btn btn-soft btn-warning">Cancel</button>
+              <button onClick={handleTaskAdd} id="add-task-button" className="btn btn-outline" disabled={!taskCreateForm.text.trim()}>Add Task</button>
+              <button onClick={handleCancelTask} id="cancel-task-text" className="btn btn-soft btn-warning">Cancel</button>
             </div>
           </fieldset>
     </>
