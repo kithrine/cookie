@@ -1,80 +1,191 @@
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
+import { useDispatch, useSelector } from 'react-redux';
+import { toast } from "react-hot-toast"
+import { RiPushpinFill } from "react-icons/ri";
 import EditIcon from "../icons/EditIcon"
 import DeleteIcon from "../icons/DeleteIcon"
 
-const Notes = ({ notes, setNotes }) => {
-  const [ showTheWordSave, setShowTheWordSave ] = useState(false)
-  const [ updateNote, setUpdateNote ] = useState({ 
-    showUpdate: false, 
-    updateId: "", 
-    updateTitle: "", 
-    updateText: ""
+const Notes = ({ field, value }) => {
+  const { notes, loading } = useSelector((state) => state.notes)
+  const [ isEditing, setIsEditing ] = useState(false)
+  const [ editNote, setEditNote ] = useState({
+    id: "",
+    title: "",
+    text: "",
+    category: "",
+    status: "",
+    date: Date.now,
+    pinned: false
   })
+  const [ noteToDelete, setNoteToDelete ] = useState({})
+  
+  const dispatch = useDispatch()
 
-  // Order the notes so that the newest ones appear at the top
-  let reversedNotes = notes.toReversed()
-
-  const handleNoteUpdate = (id) => {
-    // Show editing text inputs (Open)
-    if (!updateNote.showUpdate) { // if the showUpdate is false
-      // Get task based on id
-      setShowTheWordSave(false)
-      const editNote = notes.find(note => note.id === id)
-      setUpdateNote({ showUpdate: true, updateId: editNote.id, updateTitle: editNote.title, updateText: editNote.text })
-    } 
-    // Hide editing input and update the note (Close)
-    else {
-      setShowTheWordSave(true)
-      let newNotes = notes.map(note => note.id === id ? { id: updateNote.updateId, title: updateNote.updateTitle, text: updateNote.updateText } : note)
-      setNotes(newNotes)
-      localStorage.setItem("notes", JSON.stringify(newNotes))
-      setUpdateNote({ showUpdate: false, updateId: "", updateTitle: "", updateText: "" })
-    }
+  const hasPinnedNotes = notes.some(note => note.pinned)
+  const toastStyles = {
+    style: {
+      borderRadius: '10px',
+      background: '#120c12',
+      color: '#fff',
+    },
+    duration: 3000,
+    className: "font-rubik"
   }
 
+  const handleShowNoteEdit = (note, id) => {
+    // Start editing
+    setIsEditing(true)
+    setEditNote({ ...note })
+  }
+
+  const handleNoteUpdate = (id) => {
+    // Dispatch note update with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(updateNote({ id, editNote: { ...editNote, date: new Date() }}))
+      },
+      {
+        loading: 'Updating note...',
+        success: <b>Note updated successfully!</b>,
+        error: <b>Failed to update note.</b>,
+      },
+      toastStyles
+    );
+
+    // Update local state
+    setIsEditing(false)
+    setEditNote({ id: "" })
+  }
+
+  const handleNoteArchive = (note, id) => {
+    // Dispatch note update and change just the status to "Archived" with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(updateNote({ id, editNote: { ...note, date: new Date(), status: "Archived" }}))
+      },
+        {
+          loading: 'Archiving note...',
+          success: <b>Note archived successfully!</b>,
+          error: <b>Failed to archive note.</b>,
+        },
+        toastStyles
+    );
+    // deleteModalRefs.current[id].close()
+  }
+
+  const handleNoteArchiveUndo = (note, id) => {
+    // Dispatch note update and change just the status to "Active" with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(updateNote({ id, editNote: { ...note, date: new Date(), status: "Active" }}))
+      },
+        {
+          loading: 'Undo archiving note...',
+          success: <b>Note archive undo successful!</b>,
+          error: <b>Failed to undo archive note.</b>,
+        },
+        toastStyles
+    );
+  }
+
+  const handleNotePin = (note, id) => {
+    // Dispatch note update and set pinned to true with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(updateNote({ id, editNote: { ...note, date: new Date(), pinned: true }}))
+      },
+        {
+          loading: 'Pinning note...',
+          success: <b>Note pinned successfully!</b>,
+          error: <b>Failed to pin note.</b>,
+        },
+        toastStyles
+    );
+  }
+
+  const handleNoteUnpin = (note, id) => {
+    // Dispatch note update and set pinned to false with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(updateNote({ id, editNote: { ...note, date: new Date(), pinned: false }}))
+      },
+        {
+          loading: 'Unpinning note...',
+          success: <b>Note unpinned successfully!</b>,
+          error: <b>Failed to unpin note.</b>,
+        },
+        toastStyles
+    );
+    }
+    
   const handleNoteDelete = (id) => {
-    // Filter out existing notes by id and return new array without the deleted note
-    let updatedNotes = notes.filter(note => note.id !== id)
-    setNotes(updatedNotes)
-    localStorage.setItem("notes", JSON.stringify(updatedNotes))
+    // Dispatch note delete with toast promise
+    toast.promise(
+      async () => {
+        await dispatch(deleteNote(id));
+      },
+        {
+          loading: 'Deleting note...',
+          success: <b>Note deleted successfully!</b>,
+          error: <b>Failed to delete note.</b>,
+        },
+        toastStyles
+    );
+
+    // deleteModalRefs.current[id].close()
+    // deleteConfirmationModalRefs.current[id].close()
   }
 
   return (
     <>
-      <div className="p-4 pb-2 text-2xl tracking-wider uppercase mt-2 font-sue-ellen font-bold">Notes</div>
-      <ul id="notes-container" className="list bg-base-200 rounded-box shadow-md overflow-y-auto max-h-[80vh]">
-        {reversedNotes.map((note, index) => (
-          <li key={note.id} class="list-row">
-            <div id="note-id" class="text-4xl font-thin opacity-30 tabular-nums">{index + 1}</div>
-            {updateNote.showUpdate && updateNote.updateId === note.id ? (
-              <>
-                <div class="flex items-center">
-                  <input type="text" placeholder="Edit note..." class="input text-lg uppercase opacity-80" value={updateNote.updateTitle} onChange={(e) => setUpdateNote({ ...updateNote, updateTitle: e.target.value })} />
+      <div className={`pt-6.5 ${hasPinnedNotes && "bg-base-300/40" }`}></div>
+      {notes.filter(note => note[field] === value).map((note, index) => (
+        <li key={note.id} className={`list-row gap-y-2 px-7 ${note.pinned === true && "bg-base-300/40"} ${hasPinnedNotes && "rounded-none"}`}>
+          <div class="text-4xl font-thin tabular-nums relative inline-flex">
+            <span className="opacity-30">{index + 1}</span>
+            {note.pinned === true && 
+              (
+                <div class="absolute inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-accent bg-accent-content rounded-full -top-2.5 -end-3.5 opactity-50">
+                  <div className="tooltip tooltip-top tooltip-accent" data-tip="Pinned">
+                    <RiPushpinFill size={15} />
+                  </div> 
                 </div>
-                <textarea class="textarea list-col-wrap w-full h-36" value={updateNote.updateText} onChange={(e) => setUpdateNote({ ...updateNote, updateText: e.target.value })}>{note.text}</textarea>
-              </>
-            ) 
-            : 
-            (
-              <>
-                <div class="flex items-center">
-                  <div class="text-lg uppercase opacity-80">{note.title}</div>
+              )
+            }
+          </div>
+          {note.id === editNote.id && isEditing ? (
+            <>
+              <div class="flex items-center">
+                <input type="text" placeholder="Edit note..." class="input text-lg uppercase opacity-80" value={editNote.updateTitle} onChange={(e) => setEditNote({ ...editNote, updateTitle: e.target.value })} />
+              </div>
+              <textarea class="textarea list-col-wrap w-full h-36" value={editNote.updateText} onChange={(e) => setEditNote({ ...editNote, updateText: e.target.value })}>{note.text}</textarea>
+            </>
+          ) 
+          : 
+          (
+            <>
+              {/* <div class="flex items-center">
+                <div class="text-lg uppercase opacity-80">{note.title}</div>
+              </div> */}
+              <div>
+                <div>
+                <div className="badge badge-primary badge-sm">Category</div>
                 </div>
-                <p class="list-col-wrap text-sm">
-                  {note.text}
-                </p>
-              </>
-            )}
-            <button onClick={() => handleNoteUpdate(note.id)} class="btn btn-square btn-ghost">
-            {!showTheWordSave && updateNote.updateId === note.id ? (<span>Save</span>) : (<span><EditIcon /></span>)}
-            </button>
-            <button onClick={() => handleNoteDelete(note.id)} class="btn btn-square btn-ghost">
-              <DeleteIcon />
-            </button>
-          </li>
-
-        ))}
-      </ul>
+                <div className="text-base uppercase font-semibold opacity-80 tracking-wider">{note.title}</div>
+              </div>
+              <p class="list-col-wrap text-sm">
+                {note.text}
+              </p>
+            </>
+          )}
+          <button onClick={() => handleNoteUpdate(note.id)} class="btn btn-square btn-ghost">
+          {/* {!showTheWordSave && editNote.updateId === note.id ? (<span>Save</span>) : (<span><EditIcon /></span>)} */}
+          </button>
+          <button onClick={() => handleNoteDelete(note.id)} class="btn btn-square btn-ghost">
+            <DeleteIcon />
+          </button>
+        </li>
+      ))}
     </>
   )
 }

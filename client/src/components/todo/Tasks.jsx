@@ -3,13 +3,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { deleteTask, sortTasksByPinnedAndDate, updateTask } from '../../redux/taskSlice';
 import { toast } from "react-hot-toast"
 import { RiPushpinFill } from "react-icons/ri";
-import DeleteIcon from '../icons/DeleteIcon';
 import TaskEditButton from './buttons/TaskEditButton';
-import TaskActionsButton from './buttons/TaskActionsButton';
-import TaskCompleteUndoButton from './buttons/TaskCompleteUndoButton';
 import TaskCompleteButton from './buttons/TaskCompleteButton';
-import TaskArchiveButton from './buttons/TaskArchiveButton';
 import TaskDeleteButton from './buttons/TaskDeleteButton';
+import TaskActionsButton from './buttons/TaskActionsButton';
 
 const Tasks = ({ field, value }) => {
   const { tasks, task, loading, success, error, status, message } = useSelector((state) => {
@@ -268,17 +265,14 @@ const Tasks = ({ field, value }) => {
       {tasks.filter(task => task[field] === value).map((task, index) => (
         <>
           <li key={task.id} className={`list-row pb-1 px-7 ${task.pinned === true && "bg-base-300/40"} ${hasPinnedTasks && "rounded-none"}`}>
-            <div
-              id="task-id"
-              className="text-4xl font-thin tabular-nums relative inline-flex"
-            >
+            <div className="text-4xl font-thin tabular-nums relative inline-flex">
               <span className="opacity-30">{index + 1}</span>
               {task.pinned === true && 
                 (
                   <div class="absolute inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-accent bg-accent-content rounded-full -top-2.5 -end-3.5 opactity-50">
                     <div className="tooltip tooltip-top tooltip-accent" data-tip="Pinned">
-                    <RiPushpinFill size={15} />
-                  </div> 
+                      <RiPushpinFill size={15} />
+                    </div> 
                   </div>
                 )
               }

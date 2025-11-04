@@ -15,6 +15,14 @@ const initialState = {
   notes: []
 }
 
+// Get Many Notes
+export const getManyNotes = createAsyncThunk("note/getMany", async ({ field, value }) => {
+  console.log("redux getManyNotes");
+  const response = await noteService.noteGetMany(field, value);
+  console.log("redux getManyNotes response", response);
+  return response.data;
+});
+
 // Add Note
 export const addNote = createAsyncThunk("note/create", async (noteCreateForm) => {
   const response = await noteService.noteCreate(noteCreateForm)
@@ -28,7 +36,25 @@ export const noteSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-    // Add Task
+    // Get Many Notes
+    .addCase(getManyNotes.pending, (state, action) => {
+      console.log("noteSlice getManyNotes.pending", action.payload);
+      state.loading = true;
+    })
+    .addCase(getManyNotes.fulfilled, (state, action) => {
+      console.log("noteSlice getManyNotes.fulfilled", action.payload);
+      console.log(action.payload.notes);
+      state.loading = false;
+      state.notes = action.payload.notes;
+      state.success = true;
+    })
+    .addCase(getManyNotes.rejected, (state, action) => {
+      console.log("noteSlice getManyNotes.rejected", action.payload);
+      state.loading = false;
+      state.success = false;
+    })
+
+    // Add Note
     .addCase(addNote.pending, (state, action) => {
       console.log("noteSlice addNote.pending", action.payload)
       state.loading = true
