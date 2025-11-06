@@ -5,6 +5,7 @@ import { toast } from "react-hot-toast"
 import { RiPushpinFill } from "react-icons/ri";
 import DeleteIcon from "../icons/DeleteIcon"
 import NoteEditButton from "./buttons/NoteEditButton";
+import NoteActionsButton from "./buttons/NoteActionsButton";
 
 const Notes = ({ field, value }) => {
   const { notes, loading } = useSelector((state) => state.notes)
@@ -62,7 +63,7 @@ const Notes = ({ field, value }) => {
     // Dispatch note update and change just the status to "Archived" with toast promise
     toast.promise(
       async () => {
-        await dispatch(updateNote({ id, editNote: { ...note, date: new Date(), status: "Archived" }}))
+        await dispatch(updateNote({ id, editNote: { ...note, date: new Date(), status: "Archived", pinned: false }}))
       },
         {
           loading: 'Archiving note...',
@@ -237,6 +238,9 @@ const Notes = ({ field, value }) => {
             <button onClick={() => handleNoteDelete(note.id)} class="btn btn-square btn-ghost">
               <DeleteIcon />
             </button>
+
+            <NoteActionsButton note={note} handleNotePin={handleNotePin} handleNoteUnpin={handleNoteUnpin} handleNoteArchive={handleNoteArchive}
+            handleNoteArchiveUndo={handleNoteArchiveUndo} />
 
           </div>
         </li>

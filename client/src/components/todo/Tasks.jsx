@@ -125,7 +125,7 @@ const Tasks = ({ field, value }) => {
     // Dispatch task update and change just the status to "Archived" with toast promise
     toast.promise(
       async () => {
-        await dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Archived" }}))
+        await dispatch(updateTask({ id, editTask: { ...task, date: new Date(), status: "Archived", pinned: false }}))
       },
         {
           loading: 'Archiving task...',
