@@ -30,6 +30,14 @@ export const addNote = createAsyncThunk("note/create", async (noteCreateForm) =>
   return response.data
 })
 
+// Update Note
+export const updateNote = createAsyncThunk("note/update", async ({id, editNote}) => {
+  console.log("updateNote Slice editNote", editNote)
+  const response = await noteService.noteUpdate(id, editNote)
+  console.log("updateNote response", response)
+  return response.data
+})
+
 export const noteSlice = createSlice({
   name: "notes",
   initialState,
@@ -76,6 +84,26 @@ export const noteSlice = createSlice({
       // state.status = "create-rejected"
       // state.message = "Error. Failed to add note."
     })
+    
+    // Update Note
+    .addCase(updateNote.pending, (state, action) => {
+      console.log("noteSlice updateNote.pending", action.payload)
+      state.loading = true
+    })
+    .addCase(updateNote.fulfilled, (state, action) => {
+      console.log("noteSlice updateNote.fulfilled", action.payload)
+      state.loading = false
+      state.note = action.payload.note
+      state.notes = state.notes.map(note => note.id === action.payload.note.id ? action.payload.note : note)
+      state.success = true;
+    })
+    .addCase(updateNote.rejected, (state, action) => {
+      console.log("noteSlice updateNote.rejected", action.payload)
+      state.loading = false
+      state.success = false;
+    })
+
+
   }
 })
 

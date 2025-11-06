@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react"
 import { useDispatch, useSelector } from 'react-redux';
+import { updateNote } from "../../redux/noteSlice";
 import { toast } from "react-hot-toast"
 import { RiPushpinFill } from "react-icons/ri";
-import EditIcon from "../icons/EditIcon"
 import DeleteIcon from "../icons/DeleteIcon"
+import NoteEditButton from "./buttons/NoteEditButton";
 
 const Notes = ({ field, value }) => {
   const { notes, loading } = useSelector((state) => state.notes)
@@ -155,10 +156,48 @@ const Notes = ({ field, value }) => {
           </div>
           {note.id === editNote.id && isEditing ? (
             <>
-              <div class="flex items-center">
-                <input type="text" placeholder="Edit note..." class="input text-lg uppercase opacity-80" value={editNote.updateTitle} onChange={(e) => setEditNote({ ...editNote, updateTitle: e.target.value })} />
+              <div className="flex flex-col gap-y-1">
+              <div class="flex gap-x-3">
+                <select
+                  className="badge badge-sm badge-neutral border-base-content/50"
+                  value={editNote.category}
+                  onChange={(e) =>
+                    setEditNote({
+                      ...editNote,
+                      category: e.target.value,
+                    })
+                  }
+                >
+                  <option disabled value={note.category} className="bg-base-200">
+                    {note.category}
+                  </option>
+                  <option value="General" className="bg-primary text-neutral hover:text-neutral-content">
+                    General
+                  </option>
+                  <option value="Personal" className="bg-accent text-neutral hover:text-neutral-content">
+                    Personal
+                  </option>
+                  <option value="Work" className="bg-secondary text-neutral hover:text-neutral-content">
+                    Work
+                  </option>
+                  <option value="Education" className="bg-info text-neutral hover:text-neutral-content">
+                    Education
+                  </option>
+                </select>
+
+                <span className="text-xs italic">
+                    {new Date(note.date).toLocaleString("en-US", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                      hour: "numeric",
+                      minute: "numeric"
+                    })}
+                  </span>
               </div>
-              <textarea class="textarea list-col-wrap w-full h-36" value={editNote.updateText} onChange={(e) => setEditNote({ ...editNote, updateText: e.target.value })}>{note.text}</textarea>
+                <input type="text" class="input input-sm text-lg uppercase opacity-80" value={editNote.title} onChange={(e) => setEditNote({ ...editNote, title: e.target.value })} />
+              <textarea class="textarea list-col-wrap w-full h-36" value={editNote.text} onChange={(e) => setEditNote({ ...editNote, text: e.target.value })}>{note.text}</textarea>
+              </div>
             </>
           ) 
           : 
@@ -168,8 +207,19 @@ const Notes = ({ field, value }) => {
                 <div class="text-lg uppercase opacity-80">{note.title}</div>
               </div> */}
               <div>
-                <div>
-                <div className="badge badge-primary badge-sm">Category</div>
+                <div className="sm:flex-row flex flex-col gap-x-3 sm:items-center">
+                  <div className={`badge badge-sm ${note.category === "General" ? "badge-primary" : note.category === "Personal" ? "badge-accent" : note.category === "Work" ? "badge-secondary" : note.category === "Education" ? "badge-info" : "badge-neutral"}`}>
+                    {note.category}
+                  </div>
+                  <span className="text-xs italic">
+                    {new Date(note.date).toLocaleString("en-US", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                      hour: "numeric",
+                      minute: "numeric"
+                    })}
+                  </span>
                 </div>
                 <div className="text-base uppercase font-semibold opacity-80 tracking-wider">{note.title}</div>
               </div>
@@ -178,12 +228,17 @@ const Notes = ({ field, value }) => {
               </p>
             </>
           )}
-          <button onClick={() => handleNoteUpdate(note.id)} class="btn btn-square btn-ghost">
-          {/* {!showTheWordSave && editNote.updateId === note.id ? (<span>Save</span>) : (<span><EditIcon /></span>)} */}
-          </button>
-          <button onClick={() => handleNoteDelete(note.id)} class="btn btn-square btn-ghost">
-            <DeleteIcon />
-          </button>
+
+          {/* BUTTONS */}
+          <div className="flex gap-x-1">
+
+            <NoteEditButton note={note} editNote={editNote} handleNoteUpdate={handleNoteUpdate} handleShowNoteEdit={handleShowNoteEdit} />
+
+            <button onClick={() => handleNoteDelete(note.id)} class="btn btn-square btn-ghost">
+              <DeleteIcon />
+            </button>
+
+          </div>
         </li>
       ))}
     </>
