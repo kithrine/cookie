@@ -1,6 +1,7 @@
 import express from "express";
-import noteCreate from "./noteCreate.js"
 import noteGetMany from "./noteGetMany.js";
+import noteCreate from "./noteCreate.js"
+import noteUpdate from "./noteUpdate.js";
 
 const noteIndex = express.Router()
 
@@ -8,5 +9,7 @@ const noteIndex = express.Router()
 noteIndex.get("{/:field}{/:value}", noteGetMany)
 // Create note
 noteIndex.post("/", noteCreate)
+// Update note
+noteIndex.put("/:id", noteUpdate)
 
 export default noteIndex
