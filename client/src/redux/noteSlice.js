@@ -38,6 +38,14 @@ export const updateNote = createAsyncThunk("note/update", async ({id, editNote})
   return response.data
 })
 
+// Delete Note
+export const deleteNote = createAsyncThunk("note/delete", async (id) => {
+  console.log("deleteNote Slice id", id)
+  const response = await noteService.noteDelete(id)
+  console.log("deleteNote response", response)
+  return response.data
+})
+
 export const noteSlice = createSlice({
   name: "notes",
   initialState,
@@ -103,7 +111,23 @@ export const noteSlice = createSlice({
       state.success = false;
     })
 
-
+    // Delete Note
+    .addCase(deleteNote.pending, (state, action) => {
+      console.log("noteSlice deleteNote.pending", action.payload)
+      state.loading = true
+    })
+    .addCase(deleteNote.fulfilled, (state, action) => {
+      console.log("noteSlice deleteNote.fulfilled", action.payload)
+      state.loading = false
+      state.note = action.payload.note
+      state.notes = state.notes.filter(note => note.id !== action.payload.note.id)
+      state.success = true
+    })
+    .addCase(deleteNote.rejected, (state, action) => {
+      console.log("noteSlice deleteNote.rejected", action.payload)
+      state.loading = false
+      state.success = false
+    })
   }
 })
 

@@ -138,8 +138,6 @@ export const taskSlice = createSlice({
       console.log("taskSlice deleteTask.fulfilled", action.payload)
       // state.loading = false
       state.task = action.payload.task
-      // state.tasks = [...state.tasks, action.payload.task]
-      // state.tasks = [...state.tasks, action.payload]
       state.tasks = state.tasks.filter(task => task.id !== action.payload.task.id)
       // state.success = true;
       // state.error = false
