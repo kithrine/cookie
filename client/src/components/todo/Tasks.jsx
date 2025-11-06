@@ -341,7 +341,7 @@ const Tasks = ({ field, value }) => {
                       >
                         {task.priority}
                       </div>
-                      <span className="text-xs">
+                      <span className="text-xs italic">
                         {new Date(task.date).toLocaleString("en-US", {
                           year: "numeric",
                           month: "short",

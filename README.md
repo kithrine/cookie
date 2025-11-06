@@ -20,6 +20,7 @@
 - On blur for when a user tries to click something else whilst in the middle of editing a task OR hide all other buttons whilst editing OR disable all other buttons whilst editing
 - Informational on archiving tasks and where they go once archived
 - Informational button with a tiny icon near the buttons that pops up a modal explaining each button for tasks
+- Task archive undo
 
 ## Schema notes
 Task: {

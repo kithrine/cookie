@@ -11,6 +11,14 @@ const noteService = {
       { headers: { "Content-Type": "application/json" } }
     )
   },
+  noteUpdate: async (id, editNote) => {
+    console.log("noteUpdate Service editNote", editNote)
+    return await axios.put(
+      `${import.meta.env.VITE_NODE_SERVER_URL}/notes/${id}`,
+      editNote,
+      { headers: { "Content-Type": "application/json" } }
+    )
+  },
 }
 
 export default noteService
