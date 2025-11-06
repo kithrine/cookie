@@ -19,6 +19,14 @@ const noteService = {
       { headers: { "Content-Type": "application/json" } }
     )
   },
+  noteDelete: async (id) => {
+    console.log("noteDelete RTK Service id", id)
+    const response = await axios.delete(
+      `${import.meta.env.VITE_NODE_SERVER_URL}/notes/${id}`,
+      { headers: { "Content-Type": "application/json" } }
+    )
+    return response
+  },
 }
 
 export default noteService
