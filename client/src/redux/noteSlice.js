@@ -49,7 +49,19 @@ export const deleteNote = createAsyncThunk("note/delete", async (id) => {
 export const noteSlice = createSlice({
   name: "notes",
   initialState,
-  reducers: {},
+  reducers: {
+    sortNotesByPinnedAndDate: (state) => {
+      state.notes.sort((a, b) => {
+        if (b.pinned && !a.pinned) {
+          return 1; // b is pinned and a is not, so b comes first
+        } else if (!b.pinned && a.pinned) {
+          return -1; // a is pinned and b is not, so a comes first
+        } else {
+          return new Date(b.date) - new Date(a.date); // otherwise sort by date
+        }
+      });
+    },
+  },
   extraReducers: (builder) => {
     builder
     // Get Many Notes
@@ -130,5 +142,7 @@ export const noteSlice = createSlice({
     })
   }
 })
+
+export const { sortNotesByPinnedAndDate } = noteSlice.actions
 
 export default noteSlice.reducer

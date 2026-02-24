@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { useDispatch, useSelector } from 'react-redux';
-import { deleteNote, updateNote } from "../../redux/noteSlice";
+import { updateNote, deleteNote, sortNotesByPinnedAndDate  } from "../../redux/noteSlice";
 import { toast } from "react-hot-toast"
 import { RiPushpinFill } from "react-icons/ri";
 import NoteEditButton from "./buttons/NoteEditButton";
@@ -38,6 +38,10 @@ const Notes = ({ field, value }) => {
     duration: 3000,
     className: "font-rubik"
   }
+
+  useEffect(() => {
+    dispatch(sortNotesByPinnedAndDate())
+  }, [notes])
 
   const handleShowNoteEdit = (note, id) => {
     // Start editing

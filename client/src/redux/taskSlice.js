@@ -15,7 +15,9 @@ const initialState = {
     date: "",
     pinned: false
   },
-  tasks: []
+  tasks: [],
+  filteredSearchTasks: [],
+  searchTerm: ""
 }
 
 // Get Many Tasks
@@ -49,6 +51,20 @@ export const deleteTask = createAsyncThunk("task/delete", async (id) => {
   return response.data
 })
 
+export const selectAllTasks = (state) => state.tasks.tasks;
+export const selectFilteredTasks = (state) => {
+  const allTasks = selectAllTasks(state);
+  const query = state.tasks.searchTerm;
+  if (query) {
+    return allTasks.filter(task => 
+      task.title.toLowerCase().includes(query.toLowerCase()) || 
+      task.text.toLowerCase().includes(query.toLowerCase()) ||
+      task.priority.toLowerCase().includes(query.toLowerCase())
+    );
+  }
+  return allTasks;
+};
+
 export const taskSlice = createSlice({
   name: "tasks",
   initialState,
@@ -63,6 +79,9 @@ export const taskSlice = createSlice({
           return new Date(b.date) - new Date(a.date); // otherwise sort by date
         }
       });
+    },
+    setSearchTerm: (state, action) => {
+      state.searchTerm = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -155,6 +174,6 @@ export const taskSlice = createSlice({
   }
 })
 
-export const { sortTasksByPinnedAndDate } = taskSlice.actions
+export const { sortTasksByPinnedAndDate, setSearchTerm } = taskSlice.actions
 
 export default taskSlice.reducer

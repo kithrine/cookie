@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
-import { deleteTask, sortTasksByPinnedAndDate, updateTask } from '../../redux/taskSlice';
+import { deleteTask, sortTasksByPinnedAndDate, updateTask, selectFilteredTasks } from '../../redux/taskSlice';
 import { toast } from "react-hot-toast"
 import { RiPushpinFill } from "react-icons/ri";
 import TaskEditButton from './buttons/TaskEditButton';
@@ -13,6 +13,7 @@ const Tasks = ({ field, value }) => {
     // console.log("state.tasks", state.tasks)
     return state.tasks
   })
+  const searchFilteredTasks = useSelector(selectFilteredTasks)
   const [ isEditing, setIsEditing ] = useState(false)
   const [ editTask, setEditTask ] = useState({
     id: "",
@@ -262,7 +263,7 @@ const Tasks = ({ field, value }) => {
   return (
     <>
       <div className={`pt-6.5 ${hasPinnedTasks && "bg-base-300/40" }`}></div>
-      {tasks.filter(task => task[field] === value).map((task, index) => (
+      {searchFilteredTasks.filter(task => task[field] === value).map((task, index) => (
         <>
           <li key={task.id} className={`list-row pb-1 px-7 ${task.pinned === true && "bg-base-300/40"} ${hasPinnedTasks && "rounded-none"}`}>
             <div className="text-4xl font-thin tabular-nums relative inline-flex">

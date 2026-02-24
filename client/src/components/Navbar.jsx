@@ -1,6 +1,12 @@
-import React from 'react'
+import { useDispatch } from "react-redux"
 
 const Navbar = () => {
+  const dispatch = useDispatch()
+
+  // const handleSearch = (event) => {
+  //   dispatch(searchTasks(event.target.value))
+  // }
+
   return (
     <>
       <div className="navbar bg-base-100 shadow-sm">
@@ -9,7 +15,7 @@ const Navbar = () => {
       <p className="font-delicious-handrawn text-xs pl-2">To Do & Notes</p>
     </div>
     <div className="flex gap-2">
-      <input id="searchbox" type="text" placeholder="Search tasks & notes!" className="input input-bordered min-w-[20vw] md:w-auto" />
+      {/* <input onChange={handleSearch} id="searchbox" type="text" placeholder="Search tasks & notes!" className="input input-bordered min-w-[20vw] md:w-auto" /> */}
       <div className="dropdown dropdown-end">
         <div tabIndex="0" role="button" className="btn btn-ghost btn-circle avatar">
           <div className="w-10 rounded-full">

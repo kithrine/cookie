@@ -57,6 +57,7 @@ const TodoList = () => {
         </div>
           
         <div className="tabs tabs-lift animate__animated animate__fadeIn animate__slow">
+        
           <label className="tab">
             <input type="radio" name="todo-list-tabs" defaultChecked onClick={handleActiveTaskList} />
             <span className="material-symbols-outlined me-1 opacity-80">
@@ -144,6 +145,7 @@ const TodoList = () => {
           <div className="tab-content bg-base-100 border-base-300 p-6">
             <LowTasks />
           </div>
+
         </div>
       </div>
     </>
